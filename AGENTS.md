@@ -1,207 +1,64 @@
-# Prompts and References
+# Working on Horizon
 
-Always Apply Rule: [Prompts and References](.cursor/rules/prompts-and-references.mdc)
+This guide applies to all Horizon stores. Before design, styling or copy changes, read the store’s root `DESIGN.md` if present. Check the active template and the `current` settings in `config/settings_data.json`. The merchant may have changed the original preset.
 
-## CSS Standards
+- Check `theme_version` in `config/settings_schema.json` and follow a neighbouring implementation on this branch. Horizon versions differ in colour handling, events and drawers.
+- Keep brand decisions, product handles, menus, app IDs and campaign copy out of shared code. Use merchant settings, resource pickers and dynamic sources. Never copy another store’s configuration into this one.
+- Render meaningful HTML and commerce data in Liquid. Enhance it with native browser features and small JavaScript modules. Reuse the theme’s components before adding new ones.
 
-Writing CSS, whether inside .css files or in the `{% stylesheet %}…{% endstylesheet %}` or `{% style %}…{% endstyle %}` tags
+## Find the owner of a change
 
-Rules: [CSS Standards](.cursor/rules/css-standards.mdc)
+| Need | Start here |
+| --- | --- |
+| Page shell, global assets, header and footer | `layout/theme.liquid` and the section groups in `sections/`. Preserve `content_for_header`, `content_for_layout` and the skip link to `#MainContent`. |
+| Composition of one page type | The assigned JSON file in `templates/`. Check alternate templates and market overrides before editing a shared section. |
+| A region the merchant can add or move | A section in `sections/`. Prefer the existing `sections/section.liquid` with child blocks when it supports the layout. |
+| A configurable child or group | A theme block in `blocks/`. Use `blocks/group.liquid` for nesting and keep private `_` blocks within the parents that allow them. |
+| Repeated markup or logic without its own editor settings | A snippet in `snippets/`. Use `render` with named arguments. Document required and optional parameters in LiquidDoc using `{% doc %}`. |
+| A store-wide setting | `config/settings_schema.json`. Keep narrower controls in the owning section or block’s `{% schema %}`. |
+| Styles, scripts and icons | Keep `assets/` flat. Use `asset_url` for hosted files and `inline_asset_content` for small inline SVGs. |
 
-## JavaScript Standards
+## Preserve editor behaviour
 
-Writing JavaScript inside `.js` files, or within the `{% javascript %}` or `{% script %}` tags in `.liquid` files.
+- Treat `config/settings_data.json`, JSON templates and section groups as merchant data. Make targeted edits. Preserve generated headers, dynamic bindings, disabled content, custom CSS, app blocks and embeds. Keep `*.context.*.json` overrides separate from their parents.
+- Keep section and block IDs stable. Match `order` to sections and `block_order` to movable children. Render `{% content_for 'blocks' %}` once. If a snippet owns the wrapper, capture the output and pass it as `children`. For blocks with `"tag": null`, put `block.shopify_attributes` on the root element so editor selection works.
+- For a fixed child, match the `content_for 'block'` type and ID to its preset and saved configuration. Keep `"static": true` children out of `block_order`. Preserve the parent’s allowed child types, including `@theme` and `@app` where supported.
+- Follow `sections/product-list.liquid` through `blocks/_product-card.liquid` for repeated products. Pass `closest.product` through nested blocks so each card uses its own product. Preserve the `<!--@list/split-->` marker used to separate cards and handle blank resources in editor previews.
+- Edit schemas in their owning files. This theme has no separate schema build step. Keep setting IDs, types and option values compatible with saved data. Check defaults, ranges, `visible_if` conditions and presets together. Provide a preset when the merchant should be able to add the component.
 
-Rules: [JavaScript Standards](.cursor/rules/javascript-standards.mdc)
+## Liquid and localisation
 
-## Liquid Syntax Standards
+- Use `{% liquid %}` for multi-line logic. Escape plain text and attribute values, preserve intentional rich text and use `json` for values passed to scripts. Use Shopify routes, resource URLs and forms so localised paths keep working.
+- Reuse `snippets/price.liquid` for product pricing. Keep variant selection, availability, sale and unit prices, currency formatting and the submitted variant ID consistent. Preserve the existing product form and its error and announcement regions.
+- Reuse translation keys. Put storefront interface text, including accessible names and errors, in `locales/en.default.json` and use the `t` filter. Use interpolation and plural forms for complete phrases. Use `t:` keys from `locales/en.default.schema.json` for editor labels, names and options. Preserve comments, placeholders and existing translations.
+- Use responsive image helpers with dimensions, suitable widths and `sizes`. Load the likely first visible hero or product image promptly. Lazy-load off-screen media.
 
-Liquid syntax standards
+## Styling and interaction
 
-Liquid Rules: [Liquid Syntax Standards](.cursor/rules/liquid.mdc)
+- Follow the section grid in `assets/base.css`, including full-width backgrounds and inset content. Reuse `spacing-style` and `gap-style` with their matching snippets. Use logical properties, existing breakpoints and tokens from `snippets/theme-styles-variables.liquid`.
+- Follow the colour snippet loaded by the layout. On palette-based themes, pair `contrast-override` with the matching `color-custom-<id>` scope for custom surfaces. On scheme-based themes, preserve the selected `color_scheme` and its wrapper class. Check explicit text colours and image overlays in a preview.
+- Scope component CSS to its class in `{% stylesheet %}`. Supply instance values through scoped custom properties in the markup or a Liquid `{% style %}` block. Keep shared styles available wherever a component can render, including dynamically inserted content.
+- Use ES modules and JSDoc. Check the import map in `snippets/scripts.liquid` for each `@theme/` alias. Extend `Component` from `@theme/component` for declarative `ref` and `on:*` bindings. Keep markup, required refs and handler names in sync.
+- Guard custom element registration. Call the parent lifecycle methods and release listeners, timers and observers on disconnect. Sections can reload without a page refresh. Reuse `@theme/events` and `@theme/section-renderer`, preserving Shopify standard events where present.
 
-## Localization Standards
+## Accessibility checks
 
-Localization coding standards and best practices guide
+Aim for [WCAG 2.2 AA](https://www.w3.org/TR/WCAG22/). Check the affected states in a rendered preview.
 
-Liquid Schemas Rules: [Localization Standards](.cursor/rules/localization.mdc)
+- Preserve document language, direction, viewport zoom, descriptive titles, landmarks and logical headings. Label breadcrumb navigation and identify the current page. Use table headers for tabular data. Give informative images contextual alt text and decorative images empty alt text. Hide decorative SVGs from assistive technology.
+- Use links for navigation and buttons for actions. Give icon controls accessible names. Keep card links separate from quick add and swatches. Check keyboard order, visible focus and access past sticky elements. Make tooltips and flip card content available by keyboard and touch, with a way to dismiss them.
+- Label inputs and group related choices. Associate instructions and errors with the field. Expose selected and unavailable variants, regular and sale prices, filter results and cart changes in text. Announce updates without stealing focus.
+- Test disclosure, accordion and menu state with a keyboard. For custom tabs, comboboxes, switches and sliders, check the announced name, state or value and expected key controls.
+- Check dialog naming, initial focus, modal focus containment, Escape and focus return. Exercise narrow and wide layouts for cart and chat drawers. Announce new chat messages without moving focus away from the input.
+- Check contrast against the actual background. Aim for at least 4.5:1 for normal text and 3:1 for large text and essential control indicators. Use the theme’s touch target sizing. Check targets below 24 × 24 CSS pixels against the [spacing and other exceptions](https://www.w3.org/TR/WCAG22/#target-size-minimum).
+- Check reflow, zoom and both orientations. Respect reduced motion, avoid flashes and let shoppers pause moving content. Provide labelled gallery and carousel controls alongside swipe gestures.
 
-## Modern HTML Standards
+## Verify before handing over
 
-Liquid Rules: [Modern HTML Standards](.cursor/rules/html-standards.mdc)
+1. Check changed templates, schemas, settings references, translations and callers first. Run [Shopify Theme Check](https://shopify.dev/docs/api/shopify-cli/theme/theme-check) with `shopify theme check` from the theme root. Compare warnings with the baseline and fix new issues.
+2. For storefront changes, use an authorised development preview. Check mobile and desktop, keyboard and screen reader behaviour, and the browser console. In the theme editor, test adding, selecting, moving and reloading affected blocks or sections.
+3. For shopping changes, follow the affected path from collection or search to product and cart. Try available, sold-out and unavailable variants, sale pricing, quantity updates, removal and the empty cart. Check affected markets and locales.
+4. For guidance changes, check file sizes, references and store boundaries. When packaging locally with `shopify theme package`, verify the intended root Markdown files are in the ZIP.
+5. Review the diff for unrelated merchant data. Report checks run, pre-existing findings and anything unverified. Keep publishing and live theme changes separate from local verification.
 
-## Accessibility
-
-## Global Scope Accessibility Standards
-
-Global scope accessibility standards per WCAG requirements for page language, viewport, title attributes, and skip links
-
-Always apply Vue, JSX, TSX, HTML, PHP, JS, TS, and Liquid Rules: [Global Scope Accessibility](.cursor/rules/global-accessibility-standards.mdc)
-
-### Color Contrast Accessibility Standards
-
-Text and user interface color contrast compliance with WCAG 2.2 1.4.3 and 1.4.11
-
-Always apply CSS, SCSS, SASS, LESS, Vue, JSX, TSX, HTML, PHP, JS, and TS Rules: [Color Contrast Accessibility](.cursor/rules/color-contrast-accessibility.mdc)
-
-### Focus Order and Focus Styles Accessibility Standards
-
-Focus order and focus styles accessibility standards per WCAG 2.4.7 Focus Visible, 1.4.11 Non-Text Contrast, 2.4.13 Focus Appearance, and 2.4.11 Focus Not Obscured requirements
-
-Always apply Vue, JSX, TSX, HTML, PHP, JS, TS, Liquid, CSS, SCSS, SASS, and LESS Rules: [Focus Order and Focus Styles Accessibility](.cursor/rules/focus-order-and-styles-accessibility.mdc)
-
-### Form Accessibility Standards
-
-Form component accessibility standards and WCAG compliance for form inputs, labels, instructions, and error handling
-
-Always apply Vue, JSX, TSX, HTML, PHP, JS, TS, and Liquid Rules: [Form Accessibility](.cursor/rules/form-accessibility.mdc)
-
-### Heading Element Accessibility Standards
-
-Heading element accessibility compliance and WCAG 2.4.1 Bypass Blocks requirements
-
-Always apply Vue, JSX, TSX, HTML, PHP, JS, TS, and Liquid Rules: [Heading Accessibility](.cursor/rules/heading-accessibility.mdc)
-
-### Image Alt Text Accessibility Standards
-
-Image alternative text accessibility compliance and WCAG 2.2 requirements
-
-Always apply Vue, JSX, TSX, HTML, PHP, JS, TS, Liquid, CSS, SCSS, SASS, and LESS Rules: [Image Alt Text Accessibility](.cursor/rules/image-alt-text-accessibility.mdc)
-
-### Landmark Element Accessibility Standards
-
-Landmark element accessibility compliance and WCAG 2.4.1 Bypass Blocks requirements
-
-Always apply Vue, JSX, TSX, HTML, PHP, JS, TS, and Liquid Rules: [Landmark Accessibility](.cursor/rules/landmark-accessibility.mdc)
-
-### Table Element Accessibility Standards
-
-Table element accessibility compliance
-
-Always apply Vue, JSX, TSX, HTML, PHP, JS, TS, and Liquid Rules: [Table Accessibility](.cursor/rules/table-accessibility.mdc)
-
-### Animation Accessibility Standards
-
-Enforce animation accessibility standards per WCAG 2.2.2 Pause Stop Hide, 2.3.1 Three Flashes or Below Threshold, and 2.3.3 Animation from Interactions requirements
-
-Vue, JSX, TSX, HTML, PHP, JS, TS, CSS, SCSS, SASS, and LESS Rules: [Animation Accessibility](.cursor/rules/animation-accessibility.mdc)
-
-### Breadcrumb Accessibility
-
-Breadcrumb component accessibility compliance pattern
-
-Vue, JSX, TSX, HTML, PHP, JS, TS, and Liquid Rules: [Breadcrumb Accessibility](.cursor/rules/breadcrumb-accessibility.mdc)
-
-### Chat Window Component Accessibility Standards
-
-Chat window component accessibility compliance and WCAG compliance for real-time communication features
-
-Vue, JSX, TSX, HTML, PHP, JS, TS, and Liquid Rules: [Chat Window Accessibility](.cursor/rules/chat-window-accessibility.mdc)
-
-### Color Swatch Variant Selector Component Accessibility Standards
-
-Color swatch component accessibility compliance pattern
-
-Vue, JSX, TSX, HTML, PHP, JS, TS, and Liquid Rules: [Color Swatch Accessibility](.cursor/rules/color-swatch-accessibility.mdc)
-
-### Combobox Component Accessibility Standards
-
-Combobox component accessibility compliance pattern
-
-Vue, JSX, TSX, HTML, PHP, JS, TS, and Liquid Rules: [Combobox Accessibility](.cursor/rules/combobox-accessibility.mdc)
-
-### Disclosure Component Accessibility Standards
-
-Disclosure component accessibility compliance pattern
-
-Vue, JSX, TSX, HTML, PHP, JS, TS, and Liquid Rules: [Disclosure Accessibility](.cursor/rules/disclosure-accessibility.mdc)
-
-### Dropdown Navigation Component Accessibility Standards
-
-Dropdown Navigation component accessibility compliance pattern
-
-Vue, JSX, TSX, HTML, PHP, JS, TS, and Liquid Rules: [Dropdown Navigation Accessibility](.cursor/rules/dropdown-navigation-accessibility.mdc)
-
-### Flip Card Component Accessibility Standards
-
-Flip Card component accessibility compliance pattern
-
-Vue, JSX, TSX, HTML, PHP, JS, TS, and Liquid Rules: [Flip Card Accessibility](.cursor/rules/flip-card-accessibility.mdc)
-
-### Mobile Accessibility Best Practices
-
-Mobile accessibility standards per WCAG 2.5.8 Target Size (Minimum), 2.4.1 Bypass Blocks, and 1.3.4 Orientation requirements
-
-Vue, JSX, TSX, HTML, PHP, JS, TS, Liquid, CSS, SCSS, SASS, and LESS Rules: [Mobile Accessibility](.cursor/rules/mobile-accessibility-standards.mdc)
-
-### Modal Window Accessibility Standards
-
-Modal window accessibility compliance and ARIA Dialog Pattern
-
-Vue, JSX, TSX, HTML, PHP, JS, TS, and Liquid Rules: [Modal Window Accessibility](.cursor/rules/modal-accessibility.mdc)
-
-### Product Filter Component Accessibility Standards
-
-Product filter component accessibility compliance pattern
-
-Vue, JSX, TSX, HTML, PHP, JS, TS, and Liquid Rules: [Product Filter Accessibility](.cursor/rules/product-filter-accessibility.mdc)
-
-### Sale Price Component Accessibility Standards
-
-Sale price component accessibility compliance pattern
-
-Vue, JSX, TSX, HTML, PHP, JS, TS, and Liquid Rules: [Sale Price Accessibility](.cursor/rules/sale-price-accessibility.mdc)
-
-### Slider Component Accessibility Standards
-
-Slider component accessibility compliance pattern
-
-Vue, JSX, TSX, HTML, PHP, JS, TS, and Liquid Rules: [Slider Accessibility](.cursor/rules/slider-accessibility.mdc)
-
-### Switch Component Accessibility Standards
-
-Switch component accessibility compliance pattern
-
-Vue, JSX, TSX, HTML, PHP, JS, TS, and Liquid Rules: [Switch Accessibility](.cursor/rules/switch-accessibility.mdc)
-
-### Tab Component Accessibility Standards
-
-Tab component accessibility compliance pattern
-
-Vue, JSX, TSX, HTML, PHP, JS, TS, and Liquid Rules: [Tab Accessibility](.cursor/rules/tab-accessibility.mdc)
-
-### Tooltip Component Accessibility Standards
-
-Tooltip component accessibility compliance pattern
-
-Vue, JSX, TSX, HTML, PHP, JS, TS, and Liquid Rules: [Tooltip Accessibility](.cursor/rules/tooltip-accessibility.mdc)
-
-### Accordion Component Accessibility Standards
-
-Accordion component accessibility compliance and WAI-ARIA Accordion Pattern
-
-Vue, JSX, TSX, HTML, PHP, JS, TS, and Liquid Rules: [Accordion Accessibility](.cursor/rules/accordion-accessibility.mdc)
-
-### Carousel Accessibility Standards
-
-Carousel component accessibility compliance pattern
-
-Vue, JSX, TSX, HTML, PHP, JS, TS, and Liquid Rules: [Carousel Accessibility](.cursor/rules/carousel-accessibility.mdc)
-
-### Cart Drawer Component Accessibility Standards
-
-Cart drawer component accessibility compliance pattern
-
-Vue, JSX, TSX, HTML, PHP, JS, TS, and Liquid Rules: [Cart Drawer Accessibility](.cursor/rules/cart-drawer-accessibility.mdc)
-
-### Product Card Component Accessibility Standards
-
-Product card accessibility compliance pattern
-
-Vue, JSX, TSX, HTML, PHP, JS, TS, and Liquid Rules: [Product Card Accessibility](.cursor/rules/product-card-accessibility.mdc)
-
-### Product Media Gallery Component Accessibility Standards
-
-Enforce product media gallery component accessibility standards and proper landmark structure for media galleries
-
-Vue, JSX, TSX, HTML, PHP, JS, TS, and Liquid Rules: [Product Media Gallery Accessibility](.cursor/rules/product-media-gallery-accessibility.mdc)
+Update this file when shared conventions change. Keep store-specific design decisions in `DESIGN.md`. Review any changes made in Shopify before syncing either file. Both [theme context files](https://shopify.dev/docs/storefronts/themes/agentic-workflows) belong at the root with their exact uppercase names and a maximum of 50 KB each.
