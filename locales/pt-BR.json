@@ -65,18 +65,36 @@
     "nested_product": "{{ product_title }} para {{ parent_title }}",
     "remove": "Remover",
     "view_pricing_info": "Ver informações sobre preços",
-    "open_hotspot": "Abrir hotspot",
     "slideshow": "Apresentação de slides",
-    "header_navigation_label": "Principal"
+    "header_navigation_label": "Principal",
+    "home_logo_alt": "{{ store_name }} - Início",
+    "active_filters": "Filtros ativos:",
+    "product_details": "Detalhes do produto",
+    "show_product_details": "Exibir detalhes do produto {{ product_name }}",
+    "featured_product": "Produto em destaque",
+    "search_suggestions_available": "Pesquisar sugestões disponíveis para \"{{ query }}\"",
+    "price_filter_low": "Preço baixo",
+    "price_filter_high": "Preço alto",
+    "view_disclosure_information_for_product": "Ver informações de divulgação de {{ product_title }}",
+    "show_submenu": "Mostrar submenu de {{ title }}",
+    "link_to_product": "Produto: {{ title }}",
+    "link_to_blog": "Blog: {{ title }}",
+    "link_to_page": "Página: {{ title }}",
+    "link_to_article": "Artigo: {{ title }}",
+    "link_to_policy": "Política: {{ title }}",
+    "link_to_home": "Página inicial",
+    "link_to_catalog": "Todos os produtos",
+    "link_to_collections": "Todas as coleções",
+    "link_to_collection": "Coleção: {{ title }}"
   },
   "actions": {
     "add_to_cart": "Adicionar ao carrinho",
     "clear_all": "Limpar tudo",
     "remove": "Remover",
-    "view_in_your_space": "Ver em seu espaço",
+    "view_in_your_space": "Ver no seu espaço",
     "show_filters": "Filtrar",
     "clear": "Limpar",
-    "continue_shopping": "Voltar à loja",
+    "continue_shopping": "Continuar comprando",
     "log_in_html": "Já tem conta? <a href=\"{{ link }}\">Faça login</a> para finalizar a compra mais rápido.",
     "see_items": {
       "one": "Ver {{ count }} item",
@@ -91,7 +109,7 @@
     "show_more": "Exibir mais",
     "close": "Fechar",
     "more": "Mais",
-    "reset": "Restaurar",
+    "reset": "Reinicializar",
     "zoom": "Zoom",
     "close_dialog": "Fechar caixa de diálogo",
     "back": "Voltar",
@@ -107,8 +125,11 @@
     "sign_up": "Criar conta",
     "open_image_in_full_screen": "Abrir imagem em tela cheia",
     "sort": "Classificar",
-    "show_all_options": "Mostrar todas as opções",
-    "open": "Abrir"
+    "show_all_options": "Exibir todas as opções",
+    "open": "Abrir",
+    "back_to": "Voltar para {{ title }}",
+    "zoom_media": "Mídia de zoom {{ index }}",
+    "back_to_main_menu": "Voltar ao menu principal"
   },
   "content": {
     "reviews": "avaliações",
@@ -208,7 +229,7 @@
     "taxes_included_shipping_at_checkout_with_policy_without_discounts_html": "Tributos incluídos. Frete calculado no checkout.",
     "taxes_included_shipping_at_checkout_without_policy_without_discounts": "Tributos incluídos. Frete calculado no checkout.",
     "wrong_password": "Senha incorreta",
-    "view_more_details": "Ver mais informações",
+    "view_more_details": "Ver mais detalhes",
     "page_placeholder_title": "Título da página",
     "page_placeholder_content": "Selecione uma página para exibir o conteúdo.",
     "placeholder_image": "Imagem do marcador de posição",
@@ -240,7 +261,7 @@
     "product_custom_property_character_count": "{{ used_chars }}/{{ max_chars }} caracteres usados",
     "terms_and_policies": "Termos e políticas",
     "pagination": {
-      "nav_label": "Navegação por paginação",
+      "nav_label": "Paginação",
       "previous": "Anterior",
       "next": "Próxima",
       "page": "Página {{ page }}"
@@ -265,10 +286,31 @@
     "view_cart": "Ver carrinho",
     "your_cart": "Seu carrinho",
     "items_added_to_cart": {
-      "one": "Foi adicionado 1 item ao carrinho",
+      "one": "{{ count }} item adicionado ao carrinho",
       "other": "{{ count }} itens adicionados ao carrinho",
       "many": "{{ count }} itens adicionados ao carrinho"
-    }
+    },
+    "quick_order_list": "Lista de pedidos rápidos",
+    "product_disclosures": "Informações de divulgação do produto",
+    "duties_and_taxes_included_shipping_at_checkout_with_policy_with_fees_html": "Tributos de importação e tributos incluídos. Descontos, taxas e <a href=\"{{ link }}\">frete</a> calculados no checkout.",
+    "duties_and_taxes_included_shipping_at_checkout_with_policy_without_discounts_with_fees_html": "Tributos de importação e tributos incluídos. Taxas e frete calculados no checkout.",
+    "duties_and_taxes_included_shipping_at_checkout_without_policy_with_fees": "Tributos de importação e tributos incluídos. Descontos, taxas e frete calculados no checkout.",
+    "duties_and_taxes_included_shipping_at_checkout_without_policy_without_discounts_with_fees": "Tributos de importação e tributos incluídos. Taxas e frete calculados no checkout.",
+    "duties_included_taxes_at_checkout_shipping_at_checkout_with_policy_with_fees_html": "Tributos de importação incluídos. Tributos, descontos, taxas e <a href=\"{{ link }}\">frete</a> calculados no checkout.",
+    "duties_included_taxes_at_checkout_shipping_at_checkout_with_policy_without_discounts_with_fees_html": "Tributos de importação incluídos. Taxas e frete calculados no checkout.",
+    "duties_included_taxes_at_checkout_shipping_at_checkout_without_policy_with_fees": "Tributos de importação incluídos. Tributos, descontos, taxas e frete calculados no checkout.",
+    "duties_included_taxes_at_checkout_shipping_at_checkout_without_policy_without_discounts_with_fees": "Tributos de importação incluídos. Taxas e frete calculados no checkout.",
+    "taxes_at_checkout_shipping_at_checkout_with_policy_with_fees_html": "Tributos, descontos, taxas e <a href=\"{{ link }}\">frete</a> calculados no checkout.",
+    "taxes_at_checkout_shipping_at_checkout_with_policy_without_discounts_with_fees_html": "Tributos, taxas e <a href=\"{{ link }}\">frete</a> calculados no checkout.",
+    "taxes_at_checkout_shipping_at_checkout_without_policy_with_fees": "Tributos, descontos, taxas e frete calculados no checkout.",
+    "taxes_at_checkout_shipping_at_checkout_without_policy_without_discounts_with_fees": "Tributos, taxas e frete calculados no checkout.",
+    "taxes_included_shipping_at_checkout_with_policy_with_fees_html": "Tributos incluídos. Descontos, taxas e <a href=\"{{ link }}\">frete</a> calculados no checkout.",
+    "taxes_included_shipping_at_checkout_without_policy_with_fees": "Tributos incluídos. Descontos, taxas e frete calculados no checkout.",
+    "in_store_available": "Em estoque na loja",
+    "in_store_also_available": "Também vendido na loja — compre aqui pessoalmente",
+    "in_store_only": "Compre pessoalmente nesta loja. A retirada não está disponível aqui.",
+    "in_store_available_at_html": "Em estoque em <b>{{ location }}</b>",
+    "items_added_to_cart_single": "Foi adicionado 1 item ao carrinho"
   },
   "gift_cards": {
     "issued": {
@@ -279,9 +321,9 @@
       "add_to_apple_wallet": "Adicionar ao app Wallet da Apple",
       "qr_image_alt": "Código QR (faça a leitura para resgatar o cartão-presente)",
       "copy_code": "Copiar código do cartão-presente",
-      "expiration_date": "Expira em {{ expires_on }}",
       "copy_code_success": "Código copiado",
-      "expired": "Vencido"
+      "expired": "Vencido",
+      "expiration_date_html": "Expira em <bdi>{{ expires_on }}</bdi>"
     }
   },
   "placeholders": {
@@ -314,7 +356,7 @@
     }
   },
   "fields": {
-    "separator": "para"
+    "separator": "até"
   },
   "blogs": {
     "article": {

@@ -64,9 +64,27 @@
     "nested_product": "適用於 {{ parent_title }} 的 {{ product_title }}",
     "remove": "移除",
     "view_pricing_info": "檢視定價資訊",
-    "open_hotspot": "開啟熱點",
     "slideshow": "素材輪播",
-    "header_navigation_label": "主要"
+    "header_navigation_label": "主要",
+    "home_logo_alt": "{{ store_name }} - 首頁",
+    "active_filters": "啟用篩選條件：",
+    "product_details": "商品詳情",
+    "show_product_details": "顯示 {{ product_name }} 的商品詳情",
+    "featured_product": "精選商品",
+    "search_suggestions_available": "可用於「{{ query }}」的搜尋建議",
+    "price_filter_low": "低價",
+    "price_filter_high": "高價",
+    "view_disclosure_information_for_product": "檢視 {{ product_title }} 的揭露資訊",
+    "show_submenu": "顯示 {{ title }} 子選單",
+    "link_to_product": "商品：{{ title }}",
+    "link_to_blog": "網誌：{{ title }}",
+    "link_to_page": "頁面：{{ title }}",
+    "link_to_article": "文章：{{ title }}",
+    "link_to_policy": "政策：{{ title }}",
+    "link_to_home": "首頁",
+    "link_to_catalog": "所有商品",
+    "link_to_collections": "所有商品系列",
+    "link_to_collection": "商品系列：{{ title }}"
   },
   "actions": {
     "add_to_cart": "加入購物車",
@@ -106,10 +124,13 @@
     "sign_up": "註冊",
     "sort": "排序",
     "show_all_options": "顯示所有選項",
-    "open": "開啟"
+    "open": "開啟",
+    "back_to": "返回「{{ title }}」",
+    "zoom_media": "Zoom 多媒體檔案 {{ index }}",
+    "back_to_main_menu": "返回主選單"
   },
   "content": {
-    "reviews": "評論",
+    "reviews": "評論數",
     "no_results_found": "找不到結果",
     "language": "語言",
     "localization_region_and_language": "地區和語言",
@@ -203,7 +224,7 @@
     "taxes_at_checkout_shipping_at_checkout_without_policy_without_discounts": "結帳時計算稅額和運費。",
     "taxes_included_shipping_at_checkout_with_policy_without_discounts_html": "已包含稅額。結帳時計算運費。",
     "taxes_included_shipping_at_checkout_without_policy_without_discounts": "已包含稅額。結帳時計算運費。",
-    "view_more_details": "檢視更多詳細資訊",
+    "view_more_details": "檢視更多詳情",
     "wrong_password": "密碼錯誤",
     "inventory_low_stock": "庫存不足",
     "inventory_in_stock": "有庫存",
@@ -235,7 +256,7 @@
     "product_custom_property_character_count": "已使用 {{ used_chars }} 個字元/上限 {{ max_chars }} 個字元",
     "terms_and_policies": "條款及政策",
     "pagination": {
-      "nav_label": "分頁導覽",
+      "nav_label": "分頁",
       "previous": "上一頁",
       "next": "下一頁",
       "page": "第 {{ page }} 頁"
@@ -259,10 +280,31 @@
     "view_cart": "檢視購物車",
     "your_cart": "您的購物車",
     "items_added_to_cart": {
-      "one": "1 個品項已加入購物車",
+      "one": "已將 {{ count }} 個品項加入購物車",
       "other": "{{ count }} 個品項已加入購物車"
     },
-    "item_count_cutoff": "超過 {{ count }} 個品項"
+    "item_count_cutoff": "超過 {{ count }} 個品項",
+    "quick_order_list": "快速訂購清單",
+    "product_disclosures": "商品揭露資訊",
+    "duties_and_taxes_included_shipping_at_checkout_with_policy_with_fees_html": "內含關稅和稅額。系統會在結帳時計算折扣、費用和<a href=\"{{ link }}\">運費</a>。",
+    "duties_and_taxes_included_shipping_at_checkout_with_policy_without_discounts_with_fees_html": "內含關稅和稅額。系統會在結帳時計算費用和運費。",
+    "duties_and_taxes_included_shipping_at_checkout_without_policy_with_fees": "內含關稅和稅額。系統會在結帳時計算折扣、費用和運費。",
+    "duties_and_taxes_included_shipping_at_checkout_without_policy_without_discounts_with_fees": "內含關稅和稅額。系統會在結帳時計算費用和運費。",
+    "duties_included_taxes_at_checkout_shipping_at_checkout_with_policy_with_fees_html": "內含關稅。系統會在結帳時計算稅額、折扣、費用和<a href=\"{{ link }}\">運費</a>。",
+    "duties_included_taxes_at_checkout_shipping_at_checkout_with_policy_without_discounts_with_fees_html": "內含關稅。系統會在結帳時計算費用和運費。",
+    "duties_included_taxes_at_checkout_shipping_at_checkout_without_policy_with_fees": "內含關稅。系統會在結帳時計算稅額、折扣、費用和運費。",
+    "duties_included_taxes_at_checkout_shipping_at_checkout_without_policy_without_discounts_with_fees": "內含關稅。系統會在結帳時計算費用和運費。",
+    "taxes_at_checkout_shipping_at_checkout_with_policy_with_fees_html": "系統會在結帳時計算稅額、折扣、費用和<a href=\"{{ link }}\">運費</a>。",
+    "taxes_at_checkout_shipping_at_checkout_with_policy_without_discounts_with_fees_html": "系統會在結帳時計算稅額、費用和<a href=\"{{ link }}\">運費</a>。",
+    "taxes_at_checkout_shipping_at_checkout_without_policy_with_fees": "系統會在結帳時計算稅額、折扣、費用和運費。",
+    "taxes_at_checkout_shipping_at_checkout_without_policy_without_discounts_with_fees": "系統會在結帳時計算稅額、費用和運費。",
+    "taxes_included_shipping_at_checkout_with_policy_with_fees_html": "內含稅額。系統會在結帳時計算折扣、費用和<a href=\"{{ link }}\">運費</a>。",
+    "taxes_included_shipping_at_checkout_without_policy_with_fees": "內含稅額。系統會在結帳時計算折扣、費用和運費。",
+    "in_store_available": "商店有庫存",
+    "in_store_also_available": "商店亦有販售，您可在此親自購買",
+    "in_store_only": "請至此商店親自購買。此處不提供取貨服務。",
+    "in_store_available_at_html": "<b>{{ location }}</b> 有庫存",
+    "items_added_to_cart_single": "1 個品項已加入購物車"
   },
   "gift_cards": {
     "issued": {
@@ -273,9 +315,9 @@
       "add_to_apple_wallet": "加入 Apple 錢包",
       "qr_image_alt": "QR 碼：掃描以兌換禮品卡",
       "copy_code": "複製禮品卡代碼",
-      "expiration_date": "於 {{ expires_on }}到期",
       "copy_code_success": "已成功複製代碼",
-      "expired": "已到期"
+      "expired": "已到期",
+      "expiration_date_html": "於 <bdi>{{ expires_on }}</bdi> 到期"
     }
   },
   "blogs": {

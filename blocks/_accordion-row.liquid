@@ -1,11 +1,12 @@
-{% assign block_settings = block.settings %}
+{% liquid
+  assign block_settings = block.settings
+  assign icon_class = 'details__icon'
+  if block_settings.heading == blank
+    assign icon_class = 'details__icon details__icon--no-heading'
+  endif
+%}
 
-<accordion-custom
-  {% if block_settings.open_by_default %}
-    open-by-default-on-desktop
-    open-by-default-on-mobile
-  {% endif %}
->
+{% capture accordion_row_children %}
   <details
     class="details"
     data-testid="accordion-details"
@@ -19,9 +20,11 @@
         icon: block_settings.icon,
         image_upload: block_settings.image_upload,
         width: block_settings.width,
-        class_name: 'details__icon'
+        class_name: icon_class
       %}
-      {{ block_settings.heading }}
+      {%- if block_settings.heading != blank -%}
+        <span class="details__heading">{{ block_settings.heading }}</span>
+      {%- endif -%}
       <span class="svg-wrapper icon-caret icon-animated">
         {{- 'icon-caret.svg' | inline_asset_content -}}
       </span>
@@ -34,14 +37,12 @@
       {% content_for 'blocks' %}
     </div>
   </details>
-</accordion-custom>
-
-{% stylesheet %}
-  .details__icon {
-    height: auto;
-    margin-inline-end: var(--margin-xs);
-  }
-{% endstylesheet %}
+{% endcapture %}
+{% render 'accordion-custom-component',
+  children: accordion_row_children,
+  open_by_default_on_desktop: block_settings.open_by_default,
+  open_by_default_on_mobile: block_settings.open_by_default
+%}
 
 {% schema %}
 {

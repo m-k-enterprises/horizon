@@ -1,5 +1,5 @@
 import { Component } from '@theme/component';
-import { ThemeEvents, CartErrorEvent, CartAddEvent } from '@theme/events';
+import { StandardEvents, CartErrorEvent, CartLinesUpdateEvent } from '@shopify/events';
 
 /**
  * @typedef {Object} GiftCardRecipientFormRefs
@@ -29,14 +29,12 @@ class GiftCardRecipientForm extends Component {
     RECIPIENT: 'recipient_form', // Send to recipient's email with form
   };
 
-  #currentMode = GiftCardRecipientForm.DeliveryMode.SELF;
-
   // Store bound event handlers for cleanup
   /** @type {(() => void) | null} */
   #updateCharacterCountBound = null;
-  /** @type {((event: Event) => void) | null} */
+  /** @type {((event: CartErrorEvent) => void) | null} */
   #displayCartErrorBound = null;
-  /** @type {(() => void) | null} */
+  /** @type {((event: CartLinesUpdateEvent) => void) | null} */
   #cartAddEventBound = null;
 
   requiredRefs = [
@@ -66,10 +64,10 @@ class GiftCardRecipientForm extends Component {
 
     this.#displayCartErrorBound = this.#displayCartError.bind(this);
     // @ts-ignore - #displayCartErrorBound is guaranteed to be non-null here
-    document.addEventListener(ThemeEvents.cartError, this.#displayCartErrorBound);
+    document.addEventListener(StandardEvents.cartError, this.#displayCartErrorBound);
 
-    this.#cartAddEventBound = () => this.#handleCartAdd();
-    document.addEventListener(ThemeEvents.cartUpdate, this.#cartAddEventBound);
+    this.#cartAddEventBound = (/** @type {CartLinesUpdateEvent} */ event) => this.#handleCartAdd(event);
+    document.addEventListener(StandardEvents.cartLinesUpdate, this.#cartAddEventBound);
   }
 
   disconnectedCallback() {
@@ -81,12 +79,12 @@ class GiftCardRecipientForm extends Component {
     }
 
     if (this.#displayCartErrorBound) {
-      document.removeEventListener(ThemeEvents.cartError, this.#displayCartErrorBound);
+      document.removeEventListener(StandardEvents.cartError, this.#displayCartErrorBound);
       this.#displayCartErrorBound = null;
     }
 
     if (this.#cartAddEventBound) {
-      document.removeEventListener(ThemeEvents.cartUpdate, this.#cartAddEventBound);
+      document.removeEventListener(StandardEvents.cartLinesUpdate, this.#cartAddEventBound);
       this.#cartAddEventBound = null;
     }
   }
@@ -105,6 +103,17 @@ class GiftCardRecipientForm extends Component {
   }
 
   /**
+   * The delivery mode the form currently shows, which is the only record of the active mode.
+   * A section re-render can morph this element back to its server markup, which shows self delivery,
+   * without reconnecting it, so a mode cached on the element would go stale.
+   * @returns {string}
+   */
+  get #shownMode() {
+    const { DeliveryMode } = GiftCardRecipientForm;
+    return this.refs.recipientFields.hidden ? DeliveryMode.SELF : DeliveryMode.RECIPIENT;
+  }
+
+  /**
    * Handle toggle between my email and recipient email
    * @param {string} mode - Delivery mode (either 'self' or 'recipient_form')
    * @param {Event} _event - Change event (unused)
@@ -119,20 +128,20 @@ class GiftCardRecipientForm extends Component {
       );
     }
 
-    if (this.#currentMode === mode) return;
-    this.#currentMode = mode;
+    if (this.#shownMode === mode) return;
 
-    this.#updateFormState();
+    this.#updateFormState(mode);
   }
 
   /**
-   * Update form state based on current mode
+   * Show the fields and set the field state for a delivery mode
+   * @param {string} mode - Delivery mode (either 'self' or 'recipient_form')
    */
-  #updateFormState() {
+  #updateFormState(mode) {
     const { DeliveryMode } = GiftCardRecipientForm;
-    const isRecipientMode = this.#currentMode === DeliveryMode.RECIPIENT;
+    const isRecipientMode = mode === DeliveryMode.RECIPIENT;
 
-    this.#updateButtonStates(this.#currentMode);
+    this.#updateButtonStates(mode);
 
     this.refs.recipientFields.hidden = !isRecipientMode;
 
@@ -163,7 +172,7 @@ class GiftCardRecipientForm extends Component {
     this.dispatchEvent(
       new CustomEvent('recipient:toggle', {
         detail: {
-          mode: this.#currentMode,
+          mode,
           recipientFormVisible: isRecipientMode,
         },
         bubbles: true,
@@ -309,18 +318,20 @@ class GiftCardRecipientForm extends Component {
 
   /**
    * Handles cart error events
-   * @param {CartErrorEvent} event - The cart error event
+   * @param {import('@shopify/events').CartErrorEvent} event - The standardized cart error event
    */
   #displayCartError(event) {
-    if (event.detail?.data) {
-      const { message, errors, description } = event.detail.data;
+    const { error, code, detail } = event;
 
-      // Display the error message
-      if (errors && typeof errors === 'object') {
-        this.#displayErrorMessage(message || 'There was an error', errors);
-      } else if (message) {
-        this.#displayErrorMessage(message, description);
-      }
+    // Only handle API validation errors
+    if (code !== 'INVALID') return;
+
+    if (detail?.errors && typeof detail.errors === 'object') {
+      // Structured field-level errors — display per-field messages and announce
+      this.#displayErrorMessage(error || 'There was an error', detail.errors);
+    } else if (error) {
+      // Generic INVALID error without structured payload — still announce to screen readers
+      this.#displayErrorMessage(error, {});
     }
   }
 
@@ -405,8 +416,12 @@ class GiftCardRecipientForm extends Component {
     }
   }
 
-  #handleCartAdd() {
-    this.#clearErrorMessages();
+  /**
+   * @param {CartLinesUpdateEvent} event
+   */
+  #handleCartAdd(event) {
+    if (event.action !== 'add') return;
+    event.promise?.then(() => this.#clearErrorMessages()).catch(() => {});
   }
 }
 

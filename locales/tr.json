@@ -64,22 +64,40 @@
     "nested_product": "{{ parent_title }} için {{ product_title }}",
     "remove": "Kaldır",
     "view_pricing_info": "Fiyatlandırma bilgilerini görüntüle",
-    "open_hotspot": "Etkin noktayı aç",
     "slideshow": "Slayt gösterisi",
-    "header_navigation_label": "Birincil"
+    "header_navigation_label": "Birincil",
+    "home_logo_alt": "{{ store_name }} ana sayfası",
+    "active_filters": "Etkin filtreler:",
+    "featured_product": "Öne çıkan ürün",
+    "product_details": "Ürün ayrıntıları",
+    "show_product_details": "{{ product_name }} için ürün ayrıntılarını göster",
+    "show_submenu": "{{ title }} alt menüsünü göster",
+    "search_suggestions_available": "\"{{ query }}\" için kullanılabilir arama önerileri",
+    "price_filter_low": "Düşük fiyat",
+    "price_filter_high": "Yüksek fiyat",
+    "view_disclosure_information_for_product": "{{ product_title }} için bildirim bilgilerini görüntüleyin",
+    "link_to_product": "Ürün: {{ title }}",
+    "link_to_blog": "Blog: {{ title }}",
+    "link_to_page": "Sayfa: {{ title }}",
+    "link_to_article": "Makale: {{ title }}",
+    "link_to_policy": "Politika: {{ title }}",
+    "link_to_home": "Ana sayfa",
+    "link_to_catalog": "Tüm ürünler",
+    "link_to_collections": "Tüm koleksiyonlar",
+    "link_to_collection": "Koleksiyon: {{ title }}"
   },
   "actions": {
     "add_to_cart": "Sepete ekle",
     "clear_all": "Tümünü temizle",
     "remove": "Kaldır",
-    "view_in_your_space": "Kendi alanınızda görüntüleyin",
+    "view_in_your_space": "Alanınızda görüntüleyin",
     "show_filters": "Filtrele",
     "clear": "Temizle",
     "continue_shopping": "Alışverişe devam et",
     "log_in_html": "Hesabınız var mı? Daha hızlı ödeme yapmak için <a href=\"{{ link }}\">oturum açın</a>.",
     "see_items": {
       "one": "{{ count }} ürün görüntüle",
-      "other": "{{ count }} ürün görüntüle"
+      "other": "{{ count }} ürünü gör"
     },
     "view_all": "Tümünü görüntüle",
     "add": "Ekle",
@@ -106,7 +124,10 @@
     "sign_up": "Kaydol",
     "sort": "Sırala",
     "show_all_options": "Tüm seçenekleri göster",
-    "open": "Açık"
+    "open": "Açık",
+    "back_to": "Geri dön: {{ title }}",
+    "back_to_main_menu": "Ana menüye dön",
+    "zoom_media": "Medyayı yakınlaştır: {{ index }}"
   },
   "content": {
     "reviews": "değerlendirme",
@@ -204,7 +225,7 @@
     "taxes_included_shipping_at_checkout_with_policy_without_discounts_html": "Vergiler dahil. Kargo, ödeme sayfasında hesaplanır.",
     "taxes_included_shipping_at_checkout_without_policy_without_discounts": "Vergiler dahil. Kargo, ödeme sayfasında hesaplanır.",
     "wrong_password": "Yanlış parola",
-    "view_more_details": "Daha fazla ayrıntı görüntüle",
+    "view_more_details": "Daha fazla bilgi görüntüle",
     "powered_by": "Bu mağaza için destek sağlayan:",
     "store_owner_link_html": "Mağaza sahibi misiniz? <a href=\"{{ link }}\">Buradan oturum açın</a>",
     "shipping_discount_error": "Kargo indirimleri, adres eklendikten sonra ödeme sayfasında gösterilir",
@@ -220,7 +241,7 @@
       "one": "{{ count }} kaldı",
       "other": "{{ count }} kaldı"
     },
-    "recipient_form_send_to": "Şuraya gönder:",
+    "recipient_form_send_to": "Şuraya gönder",
     "recipient_form_email_label": "Alıcının e-posta adresi",
     "recipient_form_email_label_my_email": "E-posta adresim",
     "recipient_form_email_address": "Alıcı e-posta adresi",
@@ -235,7 +256,7 @@
     "product_custom_property_character_count": "{{ used_chars }}/{{ max_chars }} karakter kullanıldı",
     "terms_and_policies": "Şartlar ve Politikalar",
     "pagination": {
-      "nav_label": "Sayfalara ayırma için gezinme",
+      "nav_label": "Sayfalara ayırma",
       "previous": "Önceki",
       "next": "Sonraki",
       "page": "Sayfa {{ page }}"
@@ -259,10 +280,31 @@
     "view_cart": "Sepeti görüntüle",
     "your_cart": "Sepetiniz",
     "items_added_to_cart": {
-      "one": "1 ürün sepete eklendi",
+      "one": "Sepete {{ count }} ürün eklendi",
       "other": "{{ count }} ürün sepete eklendi"
     },
-    "item_count_cutoff": "{{ count }} adetten fazla ürün"
+    "item_count_cutoff": "{{ count }} adetten fazla ürün",
+    "quick_order_list": "Hızlı sipariş listesi",
+    "product_disclosures": "Ürün bildirimleri",
+    "duties_and_taxes_included_shipping_at_checkout_with_policy_with_fees_html": "Gümrük vergileri ve vergiler dâhildir. İndirimler, ücretler ve <a href=\"{{ link }}\">kargo</a> ödeme adımında hesaplanır.",
+    "duties_and_taxes_included_shipping_at_checkout_with_policy_without_discounts_with_fees_html": "Gümrük vergileri ve vergiler dâhildir. Ücretler ve kargo ödeme adımında hesaplanır.",
+    "duties_and_taxes_included_shipping_at_checkout_without_policy_with_fees": "Gümrük vergileri ve vergiler dâhildir. İndirimler, ücretler ve kargo ödeme adımında hesaplanır.",
+    "duties_and_taxes_included_shipping_at_checkout_without_policy_without_discounts_with_fees": "Gümrük vergileri ve vergiler dâhildir. Ücretler ve kargo ödeme adımında hesaplanır.",
+    "duties_included_taxes_at_checkout_shipping_at_checkout_with_policy_with_fees_html": "Gümrük vergileri dâhildir. Vergiler, indirimler, ücretler ve <a href=\"{{ link }}\">kargo</a> ödeme adımında hesaplanır.",
+    "duties_included_taxes_at_checkout_shipping_at_checkout_with_policy_without_discounts_with_fees_html": "Gümrük vergileri dâhildir. Ücretler ve kargo ödeme adımında hesaplanır.",
+    "duties_included_taxes_at_checkout_shipping_at_checkout_without_policy_with_fees": "Gümrük vergileri dâhildir. Vergiler, indirimler, ücretler ve kargo ödeme adımında hesaplanır.",
+    "duties_included_taxes_at_checkout_shipping_at_checkout_without_policy_without_discounts_with_fees": "Gümrük vergileri dâhildir. Ücretler ve kargo ödeme adımında hesaplanır.",
+    "taxes_at_checkout_shipping_at_checkout_with_policy_with_fees_html": "Vergiler, indirimler, ücretler ve <a href=\"{{ link }}\">kargo</a> ödeme adımında hesaplanır.",
+    "taxes_at_checkout_shipping_at_checkout_with_policy_without_discounts_with_fees_html": "Vergiler, ücretler ve <a href=\"{{ link }}\">kargo</a> ödeme adımında hesaplanır.",
+    "taxes_at_checkout_shipping_at_checkout_without_policy_with_fees": "Vergiler, indirimler, ücretler ve kargo ödeme adımında hesaplanır.",
+    "taxes_at_checkout_shipping_at_checkout_without_policy_without_discounts_with_fees": "Vergiler, ücretler ve kargo ödeme adımında hesaplanır.",
+    "taxes_included_shipping_at_checkout_with_policy_with_fees_html": "Vergiler dâhildir. İndirimler, ücretler ve <a href=\"{{ link }}\">kargo</a> ödeme adımında hesaplanır.",
+    "taxes_included_shipping_at_checkout_without_policy_with_fees": "Vergiler dâhildir. İndirimler, ücretler ve kargo ödeme adımında hesaplanır.",
+    "in_store_available": "Mağazada stokta",
+    "in_store_also_available": "Ayrıca mağazada da satılmaktadır, buradan bizzat satın alabilirsiniz.",
+    "in_store_only": "Bu mağazadan bizzat satın alın. Burada teslim alım sunulmamaktadır.",
+    "in_store_available_at_html": "<b>{{ location }}</b> konumunda stokta",
+    "items_added_to_cart_single": "1 ürün sepete eklendi"
   },
   "gift_cards": {
     "issued": {
@@ -273,9 +315,9 @@
       "add_to_apple_wallet": "Apple Wallet'a ekle",
       "qr_image_alt": "QR kodu: Hediye kartını kullanmak için tarayın",
       "copy_code": "Hediye kartı kodunu kopyala",
-      "expiration_date": "Sona erme tarihi: {{ expires_on }}",
       "copy_code_success": "Kod başarıyla kopyalandı",
-      "expired": "Son kullanma tarihi dolmuş"
+      "expired": "Son kullanma tarihi dolmuş",
+      "expiration_date_html": "Son kullanma tarihi: <bdi>{{ expires_on }}</bdi>"
     }
   },
   "blogs": {
@@ -299,7 +341,7 @@
     }
   },
   "fields": {
-    "separator": "-"
+    "separator": "ile"
   },
   "placeholders": {
     "password": "Parola",

@@ -1,11 +1,13 @@
 import { Component } from '@theme/component';
-import { VariantSelectedEvent, VariantUpdateEvent } from '@theme/events';
 import { morph, MORPH_OPTIONS } from '@theme/morph';
+import { OverflowList } from '@theme/overflow-list';
 import { yieldToMainThread, getViewParameterValue, ResizeNotifier } from '@theme/utilities';
+import { ProductSelectEvent } from '@shopify/events';
 
 /**
  * @typedef {object} VariantPickerRefs
- * @property {HTMLFieldSetElement[]} fieldsets – The fieldset elements.
+ * @property {HTMLFieldSetElement[]} fieldsets - The fieldset elements.
+ * @property {HTMLElement} [overflowList] - The overflow list element.
  */
 
 /**
@@ -65,12 +67,13 @@ export default class VariantPicker extends Component {
     if (!selectedOption) return;
 
     this.updateSelectedOption(event.target);
-    this.dispatchEvent(new VariantSelectedEvent({
-      id: selectedOption.dataset.optionValueId ?? '',
-    }));
 
+    // A featured product section re-renders only itself, from a product URL whose response marks its
+    // product as the template's, so it never owns the page's URL or main content.
+    const isOnFeaturedProductSection = Boolean(this.closest('featured-product-information'));
     const isOnProductPage =
       this.dataset.templateProductMatch === 'true' &&
+      !isOnFeaturedProductSection &&
       !event.target.closest('product-card') &&
       !event.target.closest('quick-add-dialog');
 
@@ -79,19 +82,20 @@ export default class VariantPicker extends Component {
     const currentUrl = this.dataset.productUrl?.split('?')[0];
     const newUrl = selectedOption.dataset.connectedProductUrl;
     const loadsNewProduct = isOnProductPage && !!newUrl && newUrl !== currentUrl;
-    const isOnFeaturedProductSection = Boolean(this.closest('featured-product-information'));
 
     const morphElementSelector = loadsNewProduct
       ? 'main'
       : isOnFeaturedProductSection
-      ? 'featured-product-information'
-      : undefined;
+        ? 'featured-product-information'
+        : undefined;
 
-    this.fetchUpdatedSection(this.buildRequestUrl(selectedOption), morphElementSelector);
+    const { optionValueId = '', variantId = '', connectedProductUrl = '' } = selectedOption.dataset;
+    this.fetchUpdatedSection(this.buildRequestUrl(selectedOption), {
+      morphElementSelector,
+      detail: { optionValueId, variantId, connectedProductUrl },
+    });
 
     const url = new URL(window.location.href);
-
-    const variantId = selectedOption.dataset.variantId || null;
 
     if (isOnProductPage) {
       if (variantId) {
@@ -282,6 +286,9 @@ export default class VariantPicker extends Component {
       'quick-add-component': 'section-rendering-product-card',
       'swatches-variant-picker-component': 'section-rendering-product-card',
       'featured-product-information': this.closest('featured-product-information')?.id,
+      // The quick add modal, when quick add filled it from its own section instead of the product page
+      '[data-quick-add-section-id]':
+        this.closest('[data-quick-add-section-id]')?.getAttribute('data-quick-add-section-id'),
     };
 
     const closestSectionId = /** @type {keyof typeof SECTION_ID_MAP} | undefined */ (
@@ -301,12 +308,35 @@ export default class VariantPicker extends Component {
   /**
    * Fetches the updated section.
    * @param {string} requestUrl - The request URL.
-   * @param {string} [morphElementSelector] - The selector of the element to be morphed. By default, only the variant picker is morphed.
+   * @param {object} [options] - Request options.
+   * @param {string} [options.morphElementSelector] - The selector of the element to be morphed. By default, only the variant picker is morphed.
+   * @param {{ optionValueId?: string, variantId?: string, connectedProductUrl?: string }} [options.detail] - Synchronous product select event detail.
    */
-  fetchUpdatedSection(requestUrl, morphElementSelector) {
+  fetchUpdatedSection(requestUrl, { morphElementSelector, detail = {} } = {}) {
+    const { optionValueId = '', variantId, connectedProductUrl = '' } = detail;
     // We use this to abort the previous fetch request if it's still pending.
     this.#abortController?.abort();
     this.#abortController = new AbortController();
+
+    const deferredEventPromise = ProductSelectEvent.createPromise();
+    const selectedOptions = this.getAllSelectedOptions();
+
+    this.dispatchEvent(
+      new ProductSelectEvent({
+        product: {
+          id: this.dataset.productId ?? '',
+          title: this.dataset.productTitle ?? '',
+          handle: this.dataset.productHandle ?? '',
+        },
+        selectedOptions,
+        detail: {
+          optionValueId,
+          variantId,
+          connectedProductUrl,
+        },
+        promise: deferredEventPromise.promise,
+      })
+    );
 
     fetch(requestUrl, { signal: this.#abortController.signal })
       .then((response) => response.text())
@@ -316,8 +346,21 @@ export default class VariantPicker extends Component {
         // Defer is only useful for the initial rendering of the page. Remove it here.
         html.querySelector('overflow-list[defer]')?.removeAttribute('defer');
 
-        const textContent = html.querySelector(`variant-picker script[type="application/json"]`)?.textContent;
-        if (!textContent) return;
+        const variantPickerJsonScript = html.querySelector(`variant-picker script[type="application/json"]`);
+        const textContent = variantPickerJsonScript?.textContent;
+
+        if (!textContent) {
+          deferredEventPromise.resolve({
+            variant: null,
+            detail: {
+              html,
+              productId: this.dataset.productId ?? '',
+              sourceId: this.selectedOptionId,
+              resource: null,
+            },
+          });
+          return;
+        }
 
         let newProduct;
 
@@ -326,21 +369,60 @@ export default class VariantPicker extends Component {
         } else if (morphElementSelector) {
           this.updateElement(html, morphElementSelector);
         } else {
+          const { overflowList } = this.refs;
+          const wasSwatchesExpanded =
+            overflowList instanceof OverflowList && overflowList.getAttribute('disabled') === 'true';
+
           newProduct = this.updateVariantPicker(html);
+
+          if (wasSwatchesExpanded) {
+            const overflowListAfterMorph = overflowList;
+            if (overflowListAfterMorph instanceof OverflowList) {
+              overflowListAfterMorph.showAll();
+            }
+          }
         }
 
-        // Dispatch for all paths so product-form-component can reset #variantChangeInProgress
+        // Resolve the ProductSelectEvent promise with all data needed by listeners
         if (this.selectedOptionId) {
-          this.dispatchEvent(
-            new VariantUpdateEvent(JSON.parse(textContent), this.selectedOptionId, {
-              html,
-              productId: this.dataset.productId ?? '',
-              newProduct,
-            })
-          );
+          const variantData = JSON.parse(textContent);
+
+          if (variantData && typeof variantData === 'object') {
+            const productViewAttr = variantPickerJsonScript
+              ?.closest('[view-event-payload]')
+              ?.getAttribute('view-event-payload')
+              ?.trim();
+
+            deferredEventPromise.resolve({
+              variant: (productViewAttr && JSON.parse(productViewAttr))?.product?.selectedVariant ?? null,
+              detail: {
+                html,
+                productId: this.dataset.productId ?? '',
+                newProduct,
+                sourceId: this.selectedOptionId,
+                resource: variantData,
+              },
+            });
+
+            return;
+          }
         }
+
+        // Variant data is null/invalid (e.g. unavailable variant combination) —
+        // still include detail with html so listeners can update UI (disable buttons, morph text)
+        deferredEventPromise.resolve({
+          variant: null,
+          detail: {
+            html,
+            productId: this.dataset.productId ?? '',
+            newProduct,
+            sourceId: this.selectedOptionId,
+            resource: null,
+          },
+        });
       })
       .catch((error) => {
+        deferredEventPromise.reject(error);
         if (error.name === 'AbortError') {
           console.warn('Fetch aborted by user');
         } else {
@@ -410,6 +492,8 @@ export default class VariantPicker extends Component {
 
   /**
    * Re-renders the desired element.
+   * Morphs a copy of the new element: morph moves nodes out of its source tree, and product select
+   * listeners (such as product-price) read their own updated markup from the same `newHtml`.
    * @param {Document} newHtml - The new HTML.
    * @param {string} elementSelector - The selector of the element to re-render.
    */
@@ -421,11 +505,14 @@ export default class VariantPicker extends Component {
       throw new Error(`No new element source found for ${elementSelector}`);
     }
 
-    morph(element, newElement);
+    morph(element, newElement.cloneNode(true));
   }
 
   /**
    * Re-renders the entire main content.
+   * Morphs a copy of the new main content: morph moves nodes out of its source tree, and product
+   * select listeners (such as media-gallery and local-pickup) read their own updated markup from the
+   * same `newHtml`.
    * @param {Document} newHtml - The new HTML.
    */
   updateMain(newHtml) {
@@ -436,7 +523,7 @@ export default class VariantPicker extends Component {
       throw new Error('No new main source found');
     }
 
-    morph(main, newMain);
+    morph(main, newMain.cloneNode(true));
   }
 
   /**
@@ -451,6 +538,35 @@ export default class VariantPicker extends Component {
     }
 
     return selectedOption;
+  }
+
+  /**
+   * Gets all the selected options.
+   * @returns {{name: string, value: string}[]} All the currently selected options.
+   */
+  getAllSelectedOptions() {
+    /** @type {{name: string, value: string}[]} */
+    const options = [];
+
+    // For <select> elements, use .selectedOptions to get the current selection
+    // (the [selected] HTML attribute only reflects the initial state, not user changes)
+    for (const select of this.querySelectorAll('select')) {
+      const selected = select.selectedOptions[0];
+      if (selected?.dataset?.optionName) {
+        options.push({ name: selected.dataset.optionName, value: selected.value });
+      }
+    }
+
+    // For radio/checkbox fieldsets, :checked reflects the current state
+    /** @type {NodeListOf<HTMLInputElement>} */
+    const checkedInputs = this.querySelectorAll('fieldset input:checked');
+    for (const input of checkedInputs) {
+      if (input.dataset?.optionName) {
+        options.push({ name: input.dataset.optionName, value: input.value });
+      }
+    }
+
+    return options;
   }
 
   /**

@@ -65,9 +65,27 @@
     "nested_product": "{{ product_title }} para {{ parent_title }}",
     "remove": "Eliminar",
     "view_pricing_info": "Ver la información de fijación de precios",
-    "open_hotspot": "Abrir el punto de acceso",
     "slideshow": "Presentación de diapositivas",
-    "header_navigation_label": "Principal"
+    "header_navigation_label": "Principal",
+    "home_logo_alt": "{{ store_name }} - Inicio",
+    "active_filters": "Filtros activos:",
+    "product_details": "Detalles del producto",
+    "show_product_details": "Mostrar detalles del producto para {{ product_name }}",
+    "featured_product": "Producto destacado",
+    "search_suggestions_available": "Buscar sugerencias disponibles de \"{{ query }}\"",
+    "price_filter_low": "Precio bajo",
+    "price_filter_high": "Precio alto",
+    "view_disclosure_information_for_product": "Ver los avisos sobre el producto de {{ product_title }}",
+    "show_submenu": "Mostrar submenú de {{ title }}",
+    "link_to_product": "Producto: {{ title }}",
+    "link_to_blog": "Blog: {{ title }}",
+    "link_to_page": "Página: {{ title }}",
+    "link_to_article": "Artículo: {{ title }}",
+    "link_to_policy": "Política: {{ title }}",
+    "link_to_home": "Inicio",
+    "link_to_catalog": "Todos los productos",
+    "link_to_collections": "Todas las colecciones",
+    "link_to_collection": "Colección: {{ title }}"
   },
   "actions": {
     "add_to_cart": "Agregar al carrito",
@@ -84,9 +102,9 @@
       "many": "Ver {{ count }} artículos"
     },
     "view_all": "Ver todo",
-    "add": "Añadir",
+    "add": "Agregar",
     "choose": "Elegir",
-    "added": "Agregada",
+    "added": "Agregado",
     "show_less": "Mostrar menos",
     "show_more": "Mostrar más",
     "close": "Cerrar",
@@ -108,7 +126,10 @@
     "sign_up": "Registrarse",
     "sort": "Ordenar",
     "show_all_options": "Mostrar todas las opciones",
-    "open": "Abrir"
+    "open": "Abrir",
+    "back_to": "Volver a {{ title }}",
+    "zoom_media": "Ampliar {{ index }} multimedia",
+    "back_to_main_menu": "Volver al menú principal"
   },
   "content": {
     "reviews": "reseñas",
@@ -208,7 +229,7 @@
     "taxes_included_shipping_at_checkout_with_policy_without_discounts_html": "Impuestos incluidos. Los gastos de envío se calculan en la página de pago.",
     "taxes_included_shipping_at_checkout_without_policy_without_discounts": "Impuestos incluidos. Los gastos de envío se calculan en la página de pago.",
     "wrong_password": "Contraseña incorrecta",
-    "view_more_details": "Ver más información",
+    "view_more_details": "Ver más detalles",
     "page_placeholder_title": "Título de la página",
     "page_placeholder_content": "Selecciona una página para mostrar su contenido.",
     "placeholder_image": "Imagen marcadora de posición",
@@ -240,7 +261,7 @@
     "product_custom_property_character_count": "{{ used_chars }} de {{ max_chars }} caracteres utilizados",
     "terms_and_policies": "Términos y políticas",
     "pagination": {
-      "nav_label": "Navegación de paginación",
+      "nav_label": "Paginación",
       "previous": "Anterior",
       "next": "Siguiente",
       "page": "Página {{ page }}"
@@ -265,10 +286,31 @@
     "view_cart": "Ver carrito",
     "your_cart": "Tu carrito",
     "items_added_to_cart": {
-      "one": "Se agregó un artículo al carrito",
+      "one": "Se agregó {{ count }} artículo al carrito",
       "other": "Se agregaron {{ count }} artículos al carrito",
       "many": "Se agregaron {{ count }} artículos al carrito"
-    }
+    },
+    "quick_order_list": "Lista de pedidos rápidos",
+    "product_disclosures": "Avisos sobre el producto",
+    "duties_and_taxes_included_shipping_at_checkout_with_policy_with_fees_html": "Aranceles e impuestos incluidos. Los descuentos, cargos y el <a href=\"{{ link }}\">envío</a> se calculan en el pago.",
+    "duties_and_taxes_included_shipping_at_checkout_with_policy_without_discounts_with_fees_html": "Aranceles e impuestos incluidos. Los cargos y el envío se calculan en el pago.",
+    "duties_and_taxes_included_shipping_at_checkout_without_policy_with_fees": "Aranceles e impuestos incluidos. Los descuentos, cargos y el envío se calculan en el pago.",
+    "duties_and_taxes_included_shipping_at_checkout_without_policy_without_discounts_with_fees": "Aranceles e impuestos incluidos. Los cargos y el envío se calculan en el pago.",
+    "duties_included_taxes_at_checkout_shipping_at_checkout_with_policy_with_fees_html": "Aranceles incluidos. Los impuestos, descuentos, cargos y el <a href=\"{{ link }}\">envío</a> se calculan en el pago.",
+    "duties_included_taxes_at_checkout_shipping_at_checkout_with_policy_without_discounts_with_fees_html": "Aranceles incluidos. Los cargos y el envío se calculan en el pago.",
+    "duties_included_taxes_at_checkout_shipping_at_checkout_without_policy_with_fees": "Aranceles incluidos. Los impuestos, descuentos, cargos y el envío se calculan en el pago.",
+    "duties_included_taxes_at_checkout_shipping_at_checkout_without_policy_without_discounts_with_fees": "Aranceles incluidos. Los cargos y el envío se calculan en el pago.",
+    "taxes_at_checkout_shipping_at_checkout_with_policy_with_fees_html": "Los impuestos, descuentos, cargos y el <a href=\"{{ link }}\">envío</a> se calculan en el pago.",
+    "taxes_at_checkout_shipping_at_checkout_with_policy_without_discounts_with_fees_html": "Los impuestos, cargos y el <a href=\"{{ link }}\">envío</a> se calculan en el pago.",
+    "taxes_at_checkout_shipping_at_checkout_without_policy_with_fees": "Los impuestos, descuentos, cargos y el envío se calculan en el pago.",
+    "taxes_at_checkout_shipping_at_checkout_without_policy_without_discounts_with_fees": "Los impuestos, cargos y el envío se calculan en el pago.",
+    "taxes_included_shipping_at_checkout_with_policy_with_fees_html": "Impuestos incluidos. Los descuentos, cargos y el <a href=\"{{ link }}\">envío</a> se calculan en el pago.",
+    "taxes_included_shipping_at_checkout_without_policy_with_fees": "Impuestos incluidos. Los descuentos, cargos y el envío se calculan en el pago.",
+    "in_store_available": "En existencias en la tienda",
+    "in_store_also_available": "También se vende en la tienda: puedes comprarlo aquí en persona",
+    "in_store_only": "Compra en persona en esta tienda. No se ofrece el retiro aquí.",
+    "in_store_available_at_html": "En existencias en <b>{{ location }}</b>",
+    "items_added_to_cart_single": "Se agregó un artículo al carrito"
   },
   "gift_cards": {
     "issued": {
@@ -279,9 +321,9 @@
       "add_to_apple_wallet": "Agregar a Apple Wallet",
       "qr_image_alt": "Código QR — escanea para canjear la tarjeta de regalo",
       "copy_code": "Copiar el código de la tarjeta de regalo",
-      "expiration_date": "Caduca el {{ expires_on }}",
       "copy_code_success": "El código se copió correctamente",
-      "expired": "Vencida"
+      "expired": "Vencida",
+      "expiration_date_html": "Vence el <bdi>{{ expires_on }}</bdi>"
     }
   },
   "placeholders": {

@@ -1,8 +1,9 @@
 import { sectionRenderer } from '@theme/section-renderer';
 import { Component } from '@theme/component';
-import { FilterUpdateEvent, ThemeEvents } from '@theme/events';
-import { debounce, startViewTransition } from '@theme/utilities';
+import { debounce, mediaQueryLarge, startViewTransition } from '@theme/utilities';
 import { convertMoneyToMinorUnits, formatMoney } from '@theme/money-formatting';
+import { CollectionUpdateEvent, SearchUpdateEvent, StandardEvents } from '@shopify/events';
+
 /**
  * Search query parameter.
  * @type {string}
@@ -20,6 +21,30 @@ const SEARCH_QUERY = 'q';
  */
 class FacetsFormComponent extends Component {
   requiredRefs = ['facetsForm'];
+
+  connectedCallback() {
+    super.connectedCallback();
+    // In vertical filter mode the in-page filters take over at ≥750px, so a
+    // drawer left open across a mobile→desktop resize would render duplicate
+    // filter UI. `data-filter-style` is only set on the drawer variant (see
+    // blocks/filters.liquid), so matching "vertical" here uniquely targets it.
+    if (this.dataset.filterStyle === 'vertical') {
+      mediaQueryLarge.addEventListener('change', this.#onBreakpointChange);
+    }
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    mediaQueryLarge.removeEventListener('change', this.#onBreakpointChange);
+  }
+
+  #onBreakpointChange = (/** @type {MediaQueryListEvent} */ event) => {
+    if (!event.matches) return;
+    const drawer = document.getElementById('filters-drawer');
+    if (drawer && 'close' in drawer && typeof drawer.close === 'function') {
+      drawer.close();
+    }
+  };
 
   /**
    * Creates URL parameters from form data
@@ -75,21 +100,61 @@ class FacetsFormComponent extends Component {
    */
   updateFilters = () => {
     this.#updateURLHash();
-    this.dispatchEvent(new FilterUpdateEvent(this.createURLParameters()));
-    this.#updateSection();
+    const renderPromise = this.#updateSection();
+    if (this.dataset.pageType === 'search') {
+      this.#dispatchSearchUpdateEvent(renderPromise);
+    } else {
+      this.#dispatchCollectionUpdateEvent(renderPromise);
+    }
   };
 
   /**
    * Updates the section
+   * @returns {Promise<void>}
    */
   #updateSection() {
     const viewTransition = !this.closest('dialog');
 
     if (viewTransition) {
-      startViewTransition(() => sectionRenderer.renderSection(this.sectionId), ['product-grid']);
+      return startViewTransition(() => sectionRenderer.renderSection(this.sectionId), ['product-grid']);
     } else {
-      sectionRenderer.renderSection(this.sectionId);
+      return sectionRenderer.renderSection(this.sectionId).then(() => {});
     }
+  }
+
+  /**
+   * Dispatches search:update event if on the search page.
+   * @param {Promise<void>} renderPromise - The promise from section rendering
+   */
+  #dispatchSearchUpdateEvent(renderPromise) {
+    const query = this.#getSearchQuery();
+
+    const deferredPromise = SearchUpdateEvent.createPromise();
+    const productFilters = SearchUpdateEvent.parseProductFilters();
+
+    this.dispatchEvent(
+      new SearchUpdateEvent({
+        search: {
+          query,
+          ...(productFilters && { productFilters }),
+          sortKey: SearchUpdateEvent.getSortKey(),
+        },
+        promise: deferredPromise.promise,
+      })
+    );
+
+    // Resolve promise after section renders with result count
+    renderPromise
+      .then(() => deferredPromise.resolve({ totalCount: this.#getResultsCount() }))
+      .catch((error) => deferredPromise.reject(error));
+  }
+
+  /**
+   * Gets the count of product results from the server-rendered data attribute.
+   * @returns {number}
+   */
+  #getResultsCount() {
+    return Number(this.dataset.resultsCount) || 0;
   }
 
   /**
@@ -98,8 +163,45 @@ class FacetsFormComponent extends Component {
    */
   updateFiltersByURL(url) {
     history.pushState('', '', url);
-    this.dispatchEvent(new FilterUpdateEvent(this.createURLParameters()));
-    this.#updateSection();
+    const renderPromise = this.#updateSection();
+    if (this.dataset.pageType === 'search') {
+      this.#dispatchSearchUpdateEvent(renderPromise);
+    } else {
+      this.#dispatchCollectionUpdateEvent(renderPromise);
+    }
+  }
+
+  /**
+   * Dispatches collection:update event if on a collection page.
+   * @param {Promise<void>} renderPromise - The promise from section rendering
+   */
+  #dispatchCollectionUpdateEvent(renderPromise) {
+    // Build collection object with available identifiers
+    // Only use numeric IDs — non-numeric values like "all" fail GID validation
+    /** @type {any} */
+    const rawId = this.dataset.collectionId;
+    const collectionData = {
+      id: rawId && /^\d+$/.test(rawId) ? rawId : null,
+      handle: /** @type {string} */ (this.dataset.collectionHandle),
+      productsCount: this.#getResultsCount(),
+    };
+
+    const deferredPromise = CollectionUpdateEvent.createPromise();
+    const productFilters = CollectionUpdateEvent.parseProductFilters();
+
+    this.dispatchEvent(
+      new CollectionUpdateEvent({
+        collection: collectionData,
+        ...(productFilters && { productFilters }),
+        sortKey: CollectionUpdateEvent.getSortKey(),
+        promise: deferredPromise.promise,
+      })
+    );
+
+    // Resolve promise after section renders with product count
+    renderPromise
+      .then(() => deferredPromise.resolve({ productsCount: this.#getResultsCount() }))
+      .catch((error) => deferredPromise.reject(error));
   }
 }
 
@@ -153,34 +255,49 @@ class FacetInputsComponent extends Component {
   }
 
   /**
-   * Handles mouseover events on facet labels
-   * @param {MouseEvent} event - The mouseover event
+   * Fires immediately on pointerdown so a quick tap triggers the prefetch.
+   * @param {PointerEvent} event
    */
-  prefetchPage = debounce((event) => {
+  prefetchPageImmediate(event) {
     if (!(event.target instanceof HTMLElement)) return;
+    this.#prefetchOption(event.target);
+  }
 
+  /**
+   * Reads `checked` at call time, so callers must invoke it before the toggle
+   * for the predicted post-toggle URL to be correct.
+   * @param {HTMLElement} optionElement
+   */
+  #prefetchOption(optionElement) {
     const form = this.closest('form');
     if (!form) return;
 
-    const formData = new FormData(form);
-    const inputElement = event.target.querySelector('input');
-
-    if (!(inputElement instanceof HTMLInputElement)) return;
-
-    if (!inputElement.checked) formData.append(inputElement.name, inputElement.value);
+    const inputElement = optionElement.querySelector('input');
+    if (!(inputElement instanceof HTMLInputElement) || inputElement.disabled) return;
 
     const facetsForm = this.closest('facets-form-component');
     if (!(facetsForm instanceof FacetsFormComponent)) return;
 
-    const urlParameters = facetsForm.createURLParameters(formData);
+    const formData = new FormData(form);
+    if (!inputElement.checked) formData.append(inputElement.name, inputElement.value);
 
+    const urlParameters = facetsForm.createURLParameters(formData);
     const url = new URL(window.location.pathname, window.location.origin);
 
     for (const [key, value] of urlParameters) url.searchParams.append(key, value);
 
     if (inputElement.checked) url.searchParams.delete(inputElement.name, inputElement.value);
 
-    sectionRenderer.getSectionHTML(this.sectionId, true, url);
+    // A failed prefetch is ignored because the click renders the section again.
+    sectionRenderer.getSectionHTML(this.sectionId, true, url).catch(() => {});
+  }
+
+  /**
+   * @param {PointerEvent} event
+   */
+  prefetchPage = debounce((event) => {
+    if (!(event.target instanceof HTMLElement)) return;
+    this.#prefetchOption(event.target);
   }, 200);
 
   cancelPrefetchPage = () => this.prefetchPage.cancel();
@@ -224,6 +341,8 @@ class PriceFacetComponent extends Component {
   connectedCallback() {
     super.connectedCallback();
     this.addEventListener('keydown', this.#onKeyDown);
+    this.addEventListener('focusin', this.#onFocusIn);
+    this.addEventListener('focusout', this.#onFocusOut);
     this.currency = this.dataset.currency ?? 'USD';
     this.moneyFormat = this.#extractMoneyPlaceholder(this.dataset.moneyFormat ?? '{{amount}}');
   }
@@ -231,7 +350,32 @@ class PriceFacetComponent extends Component {
   disconnectedCallback() {
     super.disconnectedCallback();
     this.removeEventListener('keydown', this.#onKeyDown);
+    this.removeEventListener('focusin', this.#onFocusIn);
+    this.removeEventListener('focusout', this.#onFocusOut);
   }
+
+  /**
+   * Marks the focused price input so a section morph triggered by the other price input
+   * refreshes server-owned attributes without clobbering digits the shopper is still typing.
+   * skipsValueUpdate wants the marker on both nodes plus live focus; PRESERVED_ATTRIBUTES
+   * supplies the incoming node's copy, and it ignores empty values, hence 'true' and not ''.
+   * @param {FocusEvent} event
+   */
+  #onFocusIn = (event) => {
+    if (!(event.target instanceof HTMLInputElement)) return;
+    event.target.setAttribute('data-skip-value-update', 'true');
+  };
+
+  /**
+   * Clears the marker when the edit ends. Hygiene rather than load-bearing: skipsValueUpdate
+   * requires live focus too, so a marker left behind is inert once focus moves on.
+   * `change` fires before `focusout`, so the typed value is already applied by this point.
+   * @param {FocusEvent} event
+   */
+  #onFocusOut = (event) => {
+    if (!(event.target instanceof HTMLInputElement)) return;
+    event.target.removeAttribute('data-skip-value-update');
+  };
 
   /**
    * Extracts the placeholder from a money format string, removing currency symbols.
@@ -344,12 +488,14 @@ class FacetClearComponent extends Component {
   connectedCallback() {
     super.connectedCallback();
     this.addEventListener('keyup', this.#handleKeyUp);
-    document.addEventListener(ThemeEvents.FilterUpdate, this.#handleFilterUpdate);
+    document.addEventListener(StandardEvents.searchUpdate, this.#handleFilterUpdate);
+    document.addEventListener(StandardEvents.collectionUpdate, this.#handleFilterUpdate);
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
-    document.removeEventListener(ThemeEvents.FilterUpdate, this.#handleFilterUpdate);
+    document.removeEventListener(StandardEvents.searchUpdate, this.#handleFilterUpdate);
+    document.removeEventListener(StandardEvents.collectionUpdate, this.#handleFilterUpdate);
   }
 
   /**
@@ -400,12 +546,19 @@ class FacetClearComponent extends Component {
    * Toggle clear button visibility when filters are applied. Happens before the
    * Section Rendering Request resolves.
    *
-   * @param {FilterUpdateEvent} event
+   * @param {SearchUpdateEvent | CollectionUpdateEvent} event
    */
-  #handleFilterUpdate = (event) => {
+  #handleFilterUpdate = (/** @type {SearchUpdateEvent | CollectionUpdateEvent} */ event) => {
+    // Ignore events from other sections (e.g. predictive search in header)
+    const eventSection = /** @type {Element | null} */ (event.target)?.closest('.shopify-section');
+    const mySection = this.closest('.shopify-section');
+    if (eventSection && mySection && eventSection !== mySection) return;
+
     const { clearButton } = this.refs;
     if (clearButton instanceof Element) {
-      clearButton.classList.toggle('facets__clear--active', event.shouldShowClearAll());
+      const filters =
+        event instanceof SearchUpdateEvent ? (event.search?.productFilters ?? []) : (event.productFilters ?? []);
+      clearButton.classList.toggle('facets__clear--active', filters.length > 0);
     }
   };
 }
@@ -426,12 +579,14 @@ if (!customElements.get('facet-clear-component')) {
 class FacetRemoveComponent extends Component {
   connectedCallback() {
     super.connectedCallback();
-    document.addEventListener(ThemeEvents.FilterUpdate, this.#handleFilterUpdate);
+    document.addEventListener(StandardEvents.searchUpdate, this.#handleFilterUpdate);
+    document.addEventListener(StandardEvents.collectionUpdate, this.#handleFilterUpdate);
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
-    document.removeEventListener(ThemeEvents.FilterUpdate, this.#handleFilterUpdate);
+    document.removeEventListener(StandardEvents.searchUpdate, this.#handleFilterUpdate);
+    document.removeEventListener(StandardEvents.collectionUpdate, this.#handleFilterUpdate);
   }
 
   /**
@@ -462,13 +617,20 @@ class FacetRemoveComponent extends Component {
    * Toggle clear button visibility when filters are applied. Happens before the
    * Section Rendering Request resolves.
    *
-   * @param {FilterUpdateEvent} event
+   * @param {SearchUpdateEvent | CollectionUpdateEvent} event
    */
-  #handleFilterUpdate = (event) => {
+  #handleFilterUpdate = (/** @type {SearchUpdateEvent | CollectionUpdateEvent} */ event) => {
+    // Ignore events from other sections (e.g. predictive search in header)
+    const eventSection = /** @type {Element | null} */ (event.target)?.closest('.shopify-section');
+    const mySection = this.closest('.shopify-section');
+    if (eventSection && mySection && eventSection !== mySection) return;
+
     const { clearButton } = this.refs;
     if (clearButton instanceof Element) {
       const activeClass = this.getAttribute('active-class') || 'active';
-      clearButton.classList.toggle(activeClass, event.shouldShowClearAll());
+      const filters =
+        event instanceof SearchUpdateEvent ? (event.search?.productFilters ?? []) : (event.productFilters ?? []);
+      clearButton.classList.toggle(activeClass, filters.length > 0);
     }
   };
 }
@@ -481,14 +643,18 @@ if (!customElements.get('facet-remove-component')) {
  * Handles sorting filter functionality
  *
  * @typedef {Object} SortingFilterRefs
- * @property {HTMLDetailsElement} details - The details element
- * @property {HTMLElement} summary - The summary element
- * @property {HTMLElement} listbox - The listbox element
+ * @property {HTMLDetailsElement} [details] - The details element, absent when `data-sort-control` is `select`
+ * @property {HTMLElement} [summary] - The summary element
+ * @property {HTMLElement} [listbox] - The listbox element
  *
  * @extends {Component}
  */
 class SortingFilterComponent extends Component {
-  requiredRefs = ['details', 'summary', 'listbox'];
+  connectedCallback() {
+    // The select variant renders none of the dropdown's refs, so only the dropdown requires them.
+    this.requiredRefs = this.dataset.sortControl === 'select' ? [] : ['details', 'summary', 'listbox'];
+    super.connectedCallback();
+  }
 
   /**
    * Handles keyboard navigation in the sorting dropdown
@@ -630,43 +796,9 @@ class SortingFilterComponent extends Component {
       this.closest('facets-form-component') || this.closest('.shopify-section')?.querySelector('facets-form-component');
 
     if (!(facetsForm instanceof FacetsFormComponent)) return;
-    const isMobile = window.innerWidth < 750;
-
-    const shouldDisable = this.dataset.shouldUseSelectOnMobile === 'true';
-
-    // Because we have a select element on mobile and a bunch of radio buttons on desktop,
-    // we need to disable the input during "form-submission" to prevent duplicate entries.
-    if (shouldDisable) {
-      if (isMobile) {
-        const inputs = this.querySelectorAll('input[name="sort_by"]');
-        inputs.forEach((input) => {
-          if (!(input instanceof HTMLInputElement)) return;
-          input.disabled = true;
-        });
-      } else {
-        const selectElement = this.querySelector('select[name="sort_by"]');
-        if (!(selectElement instanceof HTMLSelectElement)) return;
-        selectElement.disabled = true;
-      }
-    }
 
     facetsForm.updateFilters();
     this.updateFacetStatus(event);
-
-    // Re-enable the input after the form-submission
-    if (shouldDisable) {
-      if (isMobile) {
-        const inputs = this.querySelectorAll('input[name="sort_by"]');
-        inputs.forEach((input) => {
-          if (!(input instanceof HTMLInputElement)) return;
-          input.disabled = false;
-        });
-      } else {
-        const selectElement = this.querySelector('select[name="sort_by"]');
-        if (!(selectElement instanceof HTMLSelectElement)) return;
-        selectElement.disabled = false;
-      }
-    }
 
     // Close the details element when a value is selected
     const { details } = this.refs;
@@ -688,7 +820,7 @@ class SortingFilterComponent extends Component {
     if (!(facetStatus instanceof FacetStatusComponent)) return;
 
     facetStatus.textContent =
-      event.target.value !== details.dataset.defaultSortBy ? event.target.dataset.optionName ?? '' : '';
+      event.target.value !== details.dataset.defaultSortBy ? (event.target.dataset.optionName ?? '') : '';
   }
 }
 
@@ -725,7 +857,7 @@ class FacetStatusComponent extends Component {
    */
   #updateSwatchSummary(checkedInputElements, checkedInputElementsCount) {
     const { facetStatus } = this.refs;
-    facetStatus.classList.remove('bubble', 'facets__bubble');
+    facetStatus.classList.remove('facets__bubble');
 
     if (checkedInputElementsCount === 0) {
       facetStatus.innerHTML = '';
@@ -734,14 +866,17 @@ class FacetStatusComponent extends Component {
 
     if (checkedInputElementsCount > 3) {
       facetStatus.innerHTML = checkedInputElementsCount.toString();
-      facetStatus.classList.add('bubble', 'facets__bubble');
+      facetStatus.classList.add('facets__bubble');
       return;
     }
 
     facetStatus.innerHTML = Array.from(checkedInputElements)
       .map((inputElement) => {
         const swatch = inputElement.parentElement?.querySelector('span.swatch');
-        return swatch?.outerHTML ?? '';
+        const span = document.createElement('span');
+        span.className = 'visually-hidden';
+        span.textContent = inputElement.getAttribute('aria-label') ?? '';
+        return (swatch?.outerHTML ?? '') + span.outerHTML;
       })
       .join('');
   }
@@ -755,7 +890,7 @@ class FacetStatusComponent extends Component {
     const { facetStatus } = this.refs;
     const filterStyle = this.dataset.filterStyle;
 
-    facetStatus.classList.remove('bubble', 'facets__bubble');
+    facetStatus.classList.remove('facets__bubble');
 
     if (checkedInputElementsCount === 0) {
       facetStatus.innerHTML = '';
@@ -763,12 +898,12 @@ class FacetStatusComponent extends Component {
     }
 
     if (filterStyle === 'horizontal' && checkedInputElementsCount === 1) {
-      facetStatus.innerHTML = checkedInputElements[0]?.dataset.label ?? '';
+      facetStatus.textContent = checkedInputElements[0]?.dataset.label ?? '';
       return;
     }
 
     facetStatus.innerHTML = checkedInputElementsCount.toString();
-    facetStatus.classList.add('bubble', 'facets__bubble');
+    facetStatus.classList.add('facets__bubble');
   }
 
   /**
@@ -789,7 +924,7 @@ class FacetStatusComponent extends Component {
     const currency = facetStatus.dataset.currency || '';
     const minInputNum = this.#parseCents(minInputValue, '0', currency);
     const maxInputNum = this.#parseCents(maxInputValue, facetStatus.dataset.rangeMax, currency);
-    facetStatus.innerHTML = `${this.#formatMoney(minInputNum)}–${this.#formatMoney(maxInputNum)}`;
+    facetStatus.innerHTML = `<bdi>${this.#formatMoney(minInputNum)}–${this.#formatMoney(maxInputNum)}</bdi>`;
   }
 
   /**
