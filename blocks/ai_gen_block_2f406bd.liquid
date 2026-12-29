@@ -1,0 +1,158 @@
+{% doc %}
+  Bundle promotion banner.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-bundle-banner-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    margin-inline: auto;
+    background: {{ block.settings.background_color }};
+    color: {{ block.settings.text_color }};
+    font-family: {{ settings.type_body_font.family }}, {{ settings.type_body_font.fallback_families }};
+  }
+
+  .ai-bundle-banner-{{ ai_gen_id }}__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(150px, 32%);
+    align-items: center;
+    gap: clamp(20px, 4vw, 48px);
+    padding: clamp(22px, 4vw, 44px);
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .ai-bundle-banner-{{ ai_gen_id }}__content { min-width: 0; }
+  .ai-bundle-banner-{{ ai_gen_id }}__heading {
+    margin: 0 0 10px;
+    color: inherit;
+    font-family: {{ settings.type_heading_font.family }}, {{ settings.type_heading_font.fallback_families }};
+    font-size: clamp(26px, 4vw, 44px);
+    line-height: 1.12;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+  .ai-bundle-banner-{{ ai_gen_id }}__description {
+    margin: 0 0 8px;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .ai-bundle-banner-{{ ai_gen_id }}__note {
+    margin: 0 0 20px;
+    font-size: 14px;
+    line-height: 1.5;
+    opacity: 0.82;
+  }
+  .ai-bundle-banner-{{ ai_gen_id }}__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 12px 24px;
+    background: {{ block.settings.button_background }};
+    color: {{ block.settings.button_text_color }};
+    border: 2px solid {{ block.settings.button_background }};
+    border-radius: 0;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: center;
+  }
+  .ai-bundle-banner-{{ ai_gen_id }}__button:hover { opacity: 0.88; }
+  .ai-bundle-banner-{{ ai_gen_id }}__button:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 4px;
+  }
+  .ai-bundle-banner-{{ ai_gen_id }}__media {
+    width: 100%;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.06);
+  }
+  .ai-bundle-banner-{{ ai_gen_id }}__media img,
+  .ai-bundle-banner-{{ ai_gen_id }}__media svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+  .ai-bundle-banner-{{ ai_gen_id }}__placeholder {
+    position: relative;
+  }
+  .ai-bundle-banner-{{ ai_gen_id }}__empty {
+    position: absolute;
+    inset: auto 10px 10px;
+    padding: 7px 9px;
+    background: {{ block.settings.background_color }};
+    color: {{ block.settings.text_color }};
+    font-size: 12px;
+    line-height: 1.4;
+    text-align: center;
+  }
+  @media screen and (max-width: 749px) {
+    .ai-bundle-banner-{{ ai_gen_id }} { width: 100%; }
+    .ai-bundle-banner-{{ ai_gen_id }}__inner {
+      grid-template-columns: 1fr;
+      gap: 18px;
+      padding: 24px 20px;
+    }
+    .ai-bundle-banner-{{ ai_gen_id }}__media { order: -1; max-width: 100%; }
+    .ai-bundle-banner-{{ ai_gen_id }}__heading { font-size: clamp(26px, 8vw, 36px); }
+    .ai-bundle-banner-{{ ai_gen_id }}__button { width: 100%; }
+  }
+{% endstyle %}
+
+<div class="ai-bundle-banner-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-bundle-banner-{{ ai_gen_id }}__inner">
+    <div class="ai-bundle-banner-{{ ai_gen_id }}__content">
+      {% if block.settings.headline != blank %}
+        <h2 class="ai-bundle-banner-{{ ai_gen_id }}__heading">{{ block.settings.headline | escape }}</h2>
+      {% endif %}
+      {% if block.settings.supporting_text != blank %}
+        <p class="ai-bundle-banner-{{ ai_gen_id }}__description">{{ block.settings.supporting_text | escape }}</p>
+      {% endif %}
+      {% if block.settings.note != blank %}
+        <p class="ai-bundle-banner-{{ ai_gen_id }}__note">{{ block.settings.note | escape }}</p>
+      {% endif %}
+      {% if block.settings.button_label != blank and block.settings.button_link != blank %}
+        <a class="ai-bundle-banner-{{ ai_gen_id }}__button" href="{{ block.settings.button_link }}">{{ block.settings.button_label | escape }}</a>
+      {% endif %}
+    </div>
+    {% if block.settings.product_image != blank %}
+      <div class="ai-bundle-banner-{{ ai_gen_id }}__media">
+        <img src="{{ block.settings.product_image | image_url: width: 1000 }}" alt="{{ block.settings.product_image.alt | default: block.settings.headline | escape }}" loading="lazy" width="{{ block.settings.product_image.width }}" height="{{ block.settings.product_image.height }}">
+      </div>
+    {% else %}
+      <div class="ai-bundle-banner-{{ ai_gen_id }}__media ai-bundle-banner-{{ ai_gen_id }}__placeholder">
+        {{ 'product-apparel-1' | placeholder_svg_tag }}
+        <span class="ai-bundle-banner-{{ ai_gen_id }}__empty">Add a product image to feature the bundle</span>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Bundle promotion banner",
+  "settings": [
+    { "type": "range", "id": "desktop_width_percent", "label": "Desktop width", "min": 50, "max": 100, "step": 5, "unit": "%", "default": 100 },
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "headline", "label": "Headline", "default": "Eight belts. One easy collection." },
+    { "type": "text", "id": "supporting_text", "label": "Supporting text", "default": "8 buckle-free belts, a keychain and a drawstring bag for £65." },
+    { "type": "text", "id": "note", "label": "Short note", "default": "Choose your bag colour. The eight belt designs stay the same." },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop the bundle" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "image_picker", "id": "product_image", "label": "Product image" },
+    { "type": "header", "content": "Colours" },
+    { "type": "color", "id": "background_color", "label": "Background", "default": "#FFFFFF" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#000000" },
+    { "type": "color", "id": "button_background", "label": "Button background", "default": "#000000" },
+    { "type": "color", "id": "button_text_color", "label": "Button text", "default": "#FFFFFF" }
+  ],
+  "presets": [{ "name": "Bundle promotion banner" }],
+  "tag": null,
+  "class": "bundle-promotion-banner"
+}
+{% endschema %}

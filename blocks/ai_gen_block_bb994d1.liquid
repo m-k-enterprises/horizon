@@ -1,0 +1,760 @@
+{% doc %}
+  Dynamic Editorial.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-editorial-container-{{ ai_gen_id }} {
+    position: relative;
+    padding: {{ block.settings.padding }}px;
+    background: {{ block.settings.background_color }};
+    border-radius: {{ block.settings.border_radius }}px;
+    overflow: hidden;
+    display: none;
+  }
+
+  .ai-editorial-container-{{ ai_gen_id }}.visible {
+    display: block;
+  }
+
+  .ai-editorial-glow-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+      45deg,
+      {{ block.settings.glow_color_1 }},
+      {{ block.settings.glow_color_2 }},
+      {{ block.settings.glow_color_3 }},
+      {{ block.settings.glow_color_1 }}
+    );
+    background-size: 400% 400%;
+    opacity: {{ block.settings.glow_opacity | divided_by: 100.0 }};
+    animation: ai-editorial-glow-animation-{{ ai_gen_id }} {{ block.settings.animation_speed }}s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  @keyframes ai-editorial-glow-animation-{{ ai_gen_id }} {
+    0% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0% 50%;
+    }
+  }
+
+  .ai-editorial-content-{{ ai_gen_id }} {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: {{ block.settings.content_width }}px;
+    margin: 0 auto;
+  }
+
+  .ai-editorial-header-{{ ai_gen_id }} {
+    text-align: {{ block.settings.text_alignment }};
+  }
+
+  .ai-editorial-eyebrow-{{ ai_gen_id }} {
+    font-size: {{ block.settings.eyebrow_size }}px;
+    color: {{ block.settings.eyebrow_color }};
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  .ai-editorial-title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.title_size }}px;
+    color: {{ block.settings.title_color }};
+    margin: 0;
+    line-height: 1.2;
+    font-weight: 700;
+  }
+
+  .ai-editorial-subtitle-{{ ai_gen_id }} {
+    font-size: {{ block.settings.subtitle_size }}px;
+    color: {{ block.settings.subtitle_color }};
+    margin: 8px 0 0;
+    line-height: 1.4;
+    font-weight: 400;
+  }
+
+  .ai-editorial-body-{{ ai_gen_id }} {
+    display: flex;
+    gap: 32px;
+    align-items: flex-start;
+  }
+
+  .ai-editorial-image-{{ ai_gen_id }} {
+    flex: 0 0 {{ block.settings.image_width }}%;
+    border-radius: {{ block.settings.image_border_radius }}px;
+    overflow: hidden;
+  }
+
+  .ai-editorial-image-{{ ai_gen_id }} img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .ai-editorial-image-placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background-color: #f4f4f4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: {{ block.settings.image_border_radius }}px;
+  }
+
+  .ai-editorial-image-placeholder-{{ ai_gen_id }} svg {
+    width: 60%;
+    height: 60%;
+    opacity: 0.3;
+  }
+
+  .ai-editorial-text-{{ ai_gen_id }} {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .ai-editorial-description-{{ ai_gen_id }} {
+    font-size: {{ block.settings.description_size }}px;
+    color: {{ block.settings.description_color }};
+    line-height: 1.6;
+  }
+
+  .ai-editorial-cta-{{ ai_gen_id }} {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    background-color: {{ block.settings.cta_background }};
+    color: {{ block.settings.cta_text_color }};
+    text-decoration: none;
+    border-radius: {{ block.settings.cta_border_radius }}px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    align-self: flex-start;
+  }
+
+  .ai-editorial-cta-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.cta_hover_background }};
+    color: {{ block.settings.cta_hover_text_color }};
+    transform: translateY(-2px);
+  }
+
+  .ai-editorial-query-display-{{ ai_gen_id }} {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    color: {{ block.settings.query_text_color }};
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    margin-top: 16px;
+  }
+
+  .ai-editorial-query-label-{{ ai_gen_id }} {
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-editorial-body-{{ ai_gen_id }} {
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .ai-editorial-image-{{ ai_gen_id }} {
+      flex: none;
+      width: 100%;
+    }
+
+    .ai-editorial-title-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.title_size }}px * 0.8);
+    }
+
+    .ai-editorial-content-{{ ai_gen_id }} {
+      gap: 16px;
+    }
+  }
+{% endstyle %}
+
+<dynamic-editorial-{{ ai_gen_id }}
+  class="ai-editorial-container-{{ ai_gen_id }}"
+  data-trigger-query="{{ block.settings.trigger_query | escape }}"
+  data-match-type="{{ block.settings.match_type }}"
+  {{ block.shopify_attributes }}
+>
+  {% if block.settings.enable_glow %}
+    <div class="ai-editorial-glow-{{ ai_gen_id }}"></div>
+  {% endif %}
+
+  <div class="ai-editorial-content-{{ ai_gen_id }}">
+    <div class="ai-editorial-header-{{ ai_gen_id }}">
+      {% if block.settings.eyebrow_text != blank %}
+        <div class="ai-editorial-eyebrow-{{ ai_gen_id }}">{{ block.settings.eyebrow_text }}</div>
+      {% endif %}
+
+      {% if block.settings.title != blank %}
+        <h2 class="ai-editorial-title-{{ ai_gen_id }}">{{ block.settings.title }}</h2>
+      {% endif %}
+
+      {% if block.settings.subtitle != blank %}
+        <p class="ai-editorial-subtitle-{{ ai_gen_id }}">{{ block.settings.subtitle }}</p>
+      {% endif %}
+    </div>
+
+    <div class="ai-editorial-body-{{ ai_gen_id }}">
+      {% if block.settings.show_image %}
+        <div class="ai-editorial-image-{{ ai_gen_id }}">
+          {% if block.settings.image %}
+            <img
+              src="{{ block.settings.image | image_url: width: 800 }}"
+              alt="{{ block.settings.image.alt | escape }}"
+              loading="lazy"
+              width="{{ block.settings.image.width }}"
+              height="{{ block.settings.image.height }}"
+            >
+          {% else %}
+            <div class="ai-editorial-image-placeholder-{{ ai_gen_id }}">
+              {{ 'image' | placeholder_svg_tag }}
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <div class="ai-editorial-text-{{ ai_gen_id }}">
+        {% if block.settings.description != blank %}
+          <div class="ai-editorial-description-{{ ai_gen_id }}">
+            {{ block.settings.description }}
+          </div>
+        {% endif %}
+
+        {% if block.settings.cta_text != blank and block.settings.cta_link != blank %}
+          <a href="{{ block.settings.cta_link }}" class="ai-editorial-cta-{{ ai_gen_id }}">
+            {{ block.settings.cta_text }}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </a>
+        {% endif %}
+
+        {% if block.settings.show_query_display %}
+          <div class="ai-editorial-query-display-{{ ai_gen_id }}">
+            <div class="ai-editorial-query-label-{{ ai_gen_id }}">Searching for:</div>
+            <div class="ai-editorial-query-value-{{ ai_gen_id }}"></div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</dynamic-editorial-{{ ai_gen_id }}>
+
+<script>
+(function() {
+  class DynamicEditorial{{ ai_gen_id }} extends HTMLElement {
+    constructor() {
+      super();
+      this.triggerQuery = '';
+      this.matchType = 'exact';
+      this.currentQuery = '';
+    }
+
+    connectedCallback() {
+      this.triggerQuery = this.dataset.triggerQuery || '';
+      this.matchType = this.dataset.matchType || 'exact';
+      this.checkVisibility();
+      this.setupQueryListener();
+    }
+
+    checkVisibility() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const queryParam = urlParams.get('q') || urlParams.get('query') || urlParams.get('search') || '';
+
+      this.currentQuery = queryParam;
+
+      if (this.shouldShow(queryParam)) {
+        this.classList.add('visible');
+        this.updateContent(queryParam);
+      } else {
+        this.classList.remove('visible');
+      }
+    }
+
+    shouldShow(queryParam) {
+      if (!this.triggerQuery || !queryParam) {
+        return false;
+      }
+
+      const query = queryParam.toLowerCase();
+      const trigger = this.triggerQuery.toLowerCase();
+
+      switch (this.matchType) {
+        case 'exact':
+          return query === trigger;
+        case 'contains':
+          return query.includes(trigger);
+        case 'starts_with':
+          return query.startsWith(trigger);
+        case 'ends_with':
+          return query.endsWith(trigger);
+        default:
+          return query === trigger;
+      }
+    }
+
+    setupQueryListener() {
+      window.addEventListener('popstate', () => {
+        this.checkVisibility();
+      });
+
+      const searchForms = document.querySelectorAll('form[action*="search"]');
+      searchForms.forEach(form => {
+        form.addEventListener('submit', () => {
+          setTimeout(() => {
+            this.checkVisibility();
+          }, 100);
+        });
+      });
+
+      const searchInputs = document.querySelectorAll('input[type="search"], input[name*="search"], input[name*="query"]');
+      searchInputs.forEach(input => {
+        input.addEventListener('input', (e) => {
+          if (e.target.form) {
+            const formData = new FormData(e.target.form);
+            const queryValue = formData.get('q') || formData.get('query') || formData.get('search') || e.target.value;
+
+            if (this.shouldShow(queryValue)) {
+              this.classList.add('visible');
+              this.updateContent(queryValue);
+            } else {
+              this.classList.remove('visible');
+            }
+          }
+        });
+      });
+    }
+
+    updateContent(query) {
+      const queryDisplay = this.querySelector('.ai-editorial-query-value-{{ ai_gen_id }}');
+      if (queryDisplay) {
+        queryDisplay.textContent = query;
+      }
+
+      this.updateDynamicContent(query);
+    }
+
+    updateDynamicContent(query) {
+      const title = this.querySelector('.ai-editorial-title-{{ ai_gen_id }}');
+      const description = this.querySelector('.ai-editorial-description-{{ ai_gen_id }}');
+
+      if (query && title) {
+        const originalTitle = title.dataset.originalTitle || title.textContent;
+        title.dataset.originalTitle = originalTitle;
+
+        if (query.length > 0) {
+          title.innerHTML = `${originalTitle} <em style="color: {{ block.settings.glow_color_1 }};">"${this.escapeHtml(query)}"</em>`;
+        } else {
+          title.textContent = originalTitle;
+        }
+      }
+
+      if (query && description) {
+        const originalDescription = description.dataset.originalDescription || description.innerHTML;
+        description.dataset.originalDescription = originalDescription;
+
+        if (query.length > 0) {
+          const highlighted = originalDescription.replace(
+            new RegExp(`(${this.escapeRegExp(query)})`, 'gi'),
+            `<mark style="background: {{ block.settings.glow_color_2 }}; color: white; padding: 2px 4px; border-radius: 3px;">$1</mark>`
+          );
+          description.innerHTML = highlighted;
+        } else {
+          description.innerHTML = originalDescription;
+        }
+      }
+    }
+
+    escapeRegExp(string) {
+      return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  }
+
+  customElements.define('dynamic-editorial-{{ ai_gen_id }}', DynamicEditorial{{ ai_gen_id }});
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Dynamic Editorial",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Visibility Settings"
+    },
+    {
+      "type": "text",
+      "id": "trigger_query",
+      "label": "Trigger query",
+      "info": "The URL query parameter value that will make this editorial visible",
+      "default": "featured"
+    },
+    {
+      "type": "select",
+      "id": "match_type",
+      "label": "Match type",
+      "options": [
+        {
+          "value": "exact",
+          "label": "Exact match"
+        },
+        {
+          "value": "contains",
+          "label": "Contains"
+        },
+        {
+          "value": "starts_with",
+          "label": "Starts with"
+        },
+        {
+          "value": "ends_with",
+          "label": "Ends with"
+        }
+      ],
+      "default": "exact",
+      "info": "How the URL query should match the trigger query"
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow_text",
+      "label": "Eyebrow text",
+      "default": "Featured"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Discover Amazing Products"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "Find exactly what you're looking for"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "<p>Explore our curated collection of premium products designed to meet your needs. Each item is carefully selected for quality and style.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Call to Action"
+    },
+    {
+      "type": "text",
+      "id": "cta_text",
+      "label": "Button text",
+      "default": "Shop Now"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "Button link"
+    },
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image",
+      "label": "Show image",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "range",
+      "id": "image_width",
+      "min": 30,
+      "max": 70,
+      "step": 5,
+      "unit": "%",
+      "label": "Image width",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "image_border_radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Image border radius",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Glow Effect"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_glow",
+      "label": "Enable glow effect",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "glow_color_1",
+      "label": "Glow color 1",
+      "default": "#ff6b6b"
+    },
+    {
+      "type": "color",
+      "id": "glow_color_2",
+      "label": "Glow color 2",
+      "default": "#4ecdc4"
+    },
+    {
+      "type": "color",
+      "id": "glow_color_3",
+      "label": "Glow color 3",
+      "default": "#45b7d1"
+    },
+    {
+      "type": "range",
+      "id": "glow_opacity",
+      "min": 10,
+      "max": 50,
+      "step": 5,
+      "unit": "%",
+      "label": "Glow opacity",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "animation_speed",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "label": "Animation speed",
+      "default": 4
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "range",
+      "id": "content_width",
+      "min": 600,
+      "max": 1200,
+      "step": 50,
+      "unit": "px",
+      "label": "Content width",
+      "default": 1000
+    },
+    {
+      "type": "range",
+      "id": "padding",
+      "min": 20,
+      "max": 80,
+      "step": 10,
+      "unit": "px",
+      "label": "Padding",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "label": "Border radius",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "color",
+      "id": "eyebrow_color",
+      "label": "Eyebrow color",
+      "default": "#888888"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "subtitle_color",
+      "label": "Subtitle color",
+      "default": "#cccccc"
+    },
+    {
+      "type": "color",
+      "id": "description_color",
+      "label": "Description color",
+      "default": "#e0e0e0"
+    },
+    {
+      "type": "color",
+      "id": "query_text_color",
+      "label": "Query text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "cta_background",
+      "label": "Button background",
+      "default": "#000f9f"
+    },
+    {
+      "type": "color",
+      "id": "cta_text_color",
+      "label": "Button text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "cta_hover_background",
+      "label": "Button hover background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "cta_hover_text_color",
+      "label": "Button hover text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Eyebrow size",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "min": 24,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Title size",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "subtitle_size",
+      "min": 14,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Subtitle size",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "description_size",
+      "min": 14,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Description size",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "cta_border_radius",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "label": "Button border radius",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Query Display"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_query_display",
+      "label": "Show query display",
+      "default": true,
+      "info": "Display the current search query in the editorial"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Dynamic Editorial"
+    }
+  ]
+}
+{% endschema %}

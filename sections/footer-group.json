@@ -11,15 +11,37 @@
   "type": "footer",
   "name": "t:names.footer",
   "sections": {
-    "footer": {
-      "type": "footer",
+    "migrated_footer_content": {
+      "type": "section",
       "blocks": {
-        "group_wErUQf": {
-          "type": "group",
+        "menu_LDYLwg": {
+          "type": "menu",
+          "name": "t:names.menu",
           "settings": {
-            "content_direction": "column",
+            "menu": "footer",
+            "heading": "Quick links and info",
+            "menu_spacing": 12,
+            "show_as_accordion": false,
+            "accordion_icon": "caret",
+            "accordion_dividers": false,
+            "background_color": "",
+            "text_color": "",
+            "heading_preset": "h4",
+            "link_preset": "paragraph",
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {}
+        },
+        "group_LyNDxe": {
+          "type": "group",
+          "name": "t:names.group",
+          "settings": {
+            "content_direction": "row",
             "vertical_on_mobile": true,
-            "horizontal_alignment": "flex-start",
+            "horizontal_alignment": "space-between",
             "vertical_alignment": "center",
             "align_baseline": false,
             "horizontal_alignment_flex_direction_column": "flex-start",
@@ -32,6 +54,7 @@
             "height": "fit",
             "custom_height": 100,
             "background_media": "none",
+            "background_color": "",
             "video_position": "cover",
             "background_image_position": "cover",
             "toggle_overlay": false,
@@ -41,6 +64,7 @@
             "border": "none",
             "border_width": 1,
             "border_opacity": 100,
+            "border_color": "",
             "border_radius": 0,
             "link": "",
             "open_in_new_tab": false,
@@ -51,24 +75,10 @@
             "padding-inline-end": 0
           },
           "blocks": {
-            "text_pF6rVi": {
-              "type": "text",
-              "name": "t:names.heading",
+            "follow_on_shop_pXxgMH": {
+              "type": "follow-on-shop",
+              "name": "t:names.follow_on_shop",
               "settings": {
-                "text": "<h2>Join our email list</h2>",
-                "width": "100%",
-                "max_width": "normal",
-                "alignment": "left",
-                "type_preset": "h3",
-                "font": "var(--font-body--family)",
-                "font_size": "",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "wrap": "pretty",
-                "background": false,
-                "background_color": "#00000026",
-                "corner_radius": 0,
                 "padding-block-start": 0,
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
@@ -76,163 +86,227 @@
               },
               "blocks": {}
             },
-            "text_HafH7P": {
-              "type": "text",
-              "name": "t:names.text",
+            "group_fTtmAf": {
+              "type": "group",
+              "name": "Social media links",
+              "disabled": true,
               "settings": {
-                "text": "<p>Get exclusive deals and early access to new products.</p>",
-                "width": "100%",
-                "max_width": "normal",
-                "alignment": "left",
-                "type_preset": "rte",
-                "font": "var(--font-body--family)",
-                "font_size": "",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "wrap": "pretty",
-                "background": false,
-                "background_color": "#00000026",
-                "corner_radius": 0,
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "email-signup_HafH7P": {
-              "type": "email-signup",
-              "name": "t:names.email_signup",
-              "settings": {
-                "width": "fill",
+                "content_direction": "row",
+                "vertical_on_mobile": false,
+                "horizontal_alignment": "center",
+                "vertical_alignment": "center",
+                "align_baseline": false,
+                "horizontal_alignment_flex_direction_column": "center",
+                "vertical_alignment_flex_direction_column": "center",
+                "gap": 12,
+                "width": "fit-content",
                 "custom_width": 100,
-                "heading": "",
-                "heading_preset": "h3",
-                "border_style": "all",
-                "input_style": "custom",
+                "width_mobile": "fit-content",
+                "custom_width_mobile": 100,
+                "height": "fit",
+                "custom_height": 100,
+                "background_media": "none",
+                "background_color": "",
+                "video_position": "cover",
+                "background_image_position": "cover",
+                "toggle_overlay": false,
+                "overlay_color": "#00000026",
+                "overlay_style": "solid",
+                "gradient_direction": "to top",
+                "border": "none",
                 "border_width": 1,
-                "border_radius": 100,
-                "input_background_color": "{{ settings.color_palette.color1 }}",
-                "input_border_color": "",
-                "input_type_preset": "paragraph",
-                "style_class": "button-secondary",
-                "custom_button_background": "{{ settings.color_palette.foreground }}",
-                "custom_button_text": "{{ settings.color_palette.background }}",
-                "custom_button_border": "{{ settings.color_palette.background }}",
-                "display_type": "text",
-                "label": "Sign up",
-                "integrated_button": false,
-                "button_type_preset": "paragraph",
+                "border_opacity": 100,
+                "border_color": "",
+                "border_radius": 0,
+                "link": "",
+                "open_in_new_tab": false,
+                "placeholder": "",
                 "padding-block-start": 0,
                 "padding-block-end": 0,
                 "padding-inline-start": 0,
                 "padding-inline-end": 0
               },
-              "blocks": {}
+              "blocks": {
+                "icon_WWYQMK": {
+                  "type": "icon",
+                  "name": "Facebook",
+                  "settings": {
+                    "icon": "facebook",
+                    "width": 24,
+                    "link": "https://facebook.com/BearBeltsStore",
+                    "open_in_new_tab": true,
+                    "icon_color": ""
+                  },
+                  "blocks": {}
+                },
+                "icon_bNfjcE": {
+                  "type": "icon",
+                  "name": "Instagram",
+                  "settings": {
+                    "icon": "instagram",
+                    "width": 24,
+                    "link": "https://instagram.com/BearBelts",
+                    "open_in_new_tab": true,
+                    "icon_color": ""
+                  },
+                  "blocks": {}
+                },
+                "icon_hE7KMD": {
+                  "type": "icon",
+                  "name": "TikTok",
+                  "settings": {
+                    "icon": "tiktok",
+                    "width": 24,
+                    "link": "https://tiktok.com/@bearbelts",
+                    "open_in_new_tab": true,
+                    "icon_color": ""
+                  },
+                  "blocks": {}
+                },
+                "icon_3eifGU": {
+                  "type": "icon",
+                  "name": "X",
+                  "settings": {
+                    "icon": "twitter",
+                    "width": 24,
+                    "link": "https://twitter.com/BearBelts",
+                    "open_in_new_tab": true,
+                    "icon_color": ""
+                  },
+                  "blocks": {}
+                },
+                "icon_zVeKbq": {
+                  "type": "icon",
+                  "name": "YouTube",
+                  "settings": {
+                    "icon": "youtube",
+                    "width": 24,
+                    "link": "https://facebook.com/BearBeltsStore",
+                    "open_in_new_tab": true,
+                    "icon_color": ""
+                  },
+                  "blocks": {}
+                }
+              },
+              "block_order": [
+                "icon_WWYQMK",
+                "icon_bNfjcE",
+                "icon_hE7KMD",
+                "icon_3eifGU",
+                "icon_zVeKbq"
+              ]
             }
           },
           "block_order": [
-            "text_pF6rVi",
-            "text_HafH7P",
-            "email-signup_HafH7P"
+            "follow_on_shop_pXxgMH",
+            "group_fTtmAf"
           ]
         },
-        "menu_footer": {
-          "type": "menu",
+        "custom_liquid_DVcQrc": {
+          "type": "custom-liquid",
+          "name": "Google Merchant widget",
           "settings": {
-            "menu": "footer",
-            "heading": "",
-            "menu_spacing": 12,
-            "show_as_accordion": false,
-            "accordion_icon": "plus",
-            "accordion_dividers": false,
-            "heading_preset": "paragraph",
-            "link_preset": "paragraph",
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          }
-        },
-        "menu_main": {
-          "type": "menu",
-          "settings": {
-            "menu": "main-menu",
-            "heading": "",
-            "menu_spacing": 12,
-            "show_as_accordion": false,
-            "accordion_icon": "plus",
-            "accordion_dividers": false,
-            "heading_preset": "paragraph",
-            "link_preset": "paragraph",
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          }
+            "custom_liquid": "<!-- BEGIN MerchantWidget Code -->\n<script id='merchantWidgetScript' src=\"https://www.gstatic.com/shopping/merchant/merchantwidget.js\" defer></script>\n<script type=\"text/javascript\">\nmerchantWidgetScript.addEventListener('load', function () {\n  merchantwidget.start({\n    position: 'LEFT_BOTTOM',\n    region: '{{ localization.country.iso_code }}'\n  });\n});\n</script>\n<!-- END MerchantWidget Code -->"
+          },
+          "blocks": {}
         }
       },
       "block_order": [
-        "group_wErUQf",
-        "menu_footer",
-        "menu_main"
+        "menu_LDYLwg",
+        "group_LyNDxe",
+        "custom_liquid_DVcQrc"
       ],
       "name": "t:names.footer",
       "settings": {
+        "content_direction": "column",
+        "vertical_on_mobile": true,
+        "horizontal_alignment": "center",
+        "vertical_alignment": "center",
+        "align_baseline": false,
+        "horizontal_alignment_flex_direction_column": "center",
+        "vertical_alignment_flex_direction_column": "center",
+        "gap": 64,
         "section_width": "page-width",
-        "gap": 40,
-        "background_color": "{{ settings.color_palette.color1 }}",
-        "padding-block-start": 36,
+        "section_height": "",
+        "section_height_custom": 50,
+        "background_media": "none",
+        "background_color": "{{ shop.brand.colors.primary[0].foreground }}",
+        "video_position": "cover",
+        "background_image_position": "cover",
+        "toggle_overlay": false,
+        "overlay_color": "#00000026",
+        "overlay_style": "solid",
+        "gradient_direction": "to top",
+        "border": "none",
+        "border_width": 1,
+        "border_opacity": 100,
+        "border_color": "",
+        "border_radius": 0,
+        "padding-block-start": 46,
         "padding-block-end": 36
       }
     },
-    "utilities": {
+    "footer_utilities": {
       "type": "footer-utilities",
       "blocks": {
-        "copyright": {
+        "block_dca9ee3a71c0": {
           "type": "footer-copyright",
           "settings": {
             "show_powered_by": true,
+            "text_color": "",
             "font_size": "0.75rem",
             "case": "none"
-          }
+          },
+          "blocks": {}
         },
-        "policy_list": {
+        "block_6f663804b252": {
           "type": "footer-policy-list",
           "settings": {
+            "text_color": "",
             "font_size": "0.75rem",
             "case": "none"
-          }
+          },
+          "blocks": {}
         },
-        "social_icons": {
+        "block_f525aaf06456": {
           "type": "social-links",
           "settings": {
-            "facebook_url": "https://www.facebook.com",
-            "instagram_url": "https://www.instagram.com",
-            "youtube_url": "https://www.youtube.com",
-            "tiktok_url": "https://www.tiktok.com",
-            "twitter_url": "https://www.twitter.com"
-          }
+            "icon_color": "",
+            "facebook_url": "https://facebook.com/BearBeltsStore",
+            "instagram_url": "https://instagram.com/BearBelts",
+            "youtube_url": "https://www.youtube.com/channel/UCp38_YoduZa6UsIo4Gc-SJw",
+            "tiktok_url": "https://tiktok.com/@bearbelts",
+            "twitter_url": "https://x.com/BearBelts",
+            "threads_url": "",
+            "linkedin_url": "https://www.linkedin.com/company/91632801",
+            "bluesky_url": "",
+            "snapchat_url": "",
+            "pinterest_url": "",
+            "tumblr_url": "",
+            "vimeo_url": "",
+            "custom_url": ""
+          },
+          "blocks": {}
         }
       },
       "block_order": [
-        "copyright",
-        "policy_list",
-        "social_icons"
+        "block_dca9ee3a71c0",
+        "block_6f663804b252",
+        "block_f525aaf06456"
       ],
       "settings": {
         "section_width": "page-width",
         "gap": 24,
-        "background_color": "{{ settings.color_palette.color1 }}",
+        "background_color": "{{ shop.brand.colors.primary[0].foreground }}",
         "divider_thickness": 1,
-        "padding-block-start": 12,
-        "padding-block-end": 16
+        "divider_color": "",
+        "padding-block-start": 20,
+        "padding-block-end": 20
       }
     }
   },
   "order": [
-    "footer",
-    "utilities"
+    "migrated_footer_content",
+    "footer_utilities"
   ]
 }

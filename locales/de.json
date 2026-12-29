@@ -71,7 +71,7 @@
     "product_details": "Produktdetails",
     "show_product_details": "Produktdetails für {{ product_name }} anzeigen",
     "featured_product": "Vorgestelltes Produkt",
-    "search_suggestions_available": "Nach Vorschlägen für „{{ query }}“ suchen",
+    "search_suggestions_available": "Suchvorschläge verfügbar für „{{ query }}“",
     "price_filter_low": "Niedriger Preis",
     "price_filter_high": "Hoher Preis",
     "view_disclosure_information_for_product": "Offenlegungsinformationen für {{ product_title }} anzeigen",
@@ -126,7 +126,7 @@
     "show_all_options": "Alle Optionen anzeigen",
     "open": "Öffnen",
     "back_to": "Zurück zu {{ title }}",
-    "zoom_media": "Medien {{ index }} zoomen",
+    "zoom_media": "Zoom-Medien {{ index }}",
     "back_to_main_menu": "Zurück zum Hauptmenü"
   },
   "content": {
@@ -284,7 +284,7 @@
       "one": "{{ count }} Artikel zum Warenkorb hinzugefügt",
       "other": "{{ count }} Artikel zum Warenkorb hinzugefügt"
     },
-    "quick_order_list": "Schnellbestellliste",
+    "quick_order_list": "Schnelle Bestellliste",
     "product_disclosures": "Produktoffenlegungen",
     "duties_and_taxes_included_shipping_at_checkout_with_policy_with_fees_html": "Zollgebühren und Steuern inbegriffen. Rabatte, Gebühren und <a href=\"{{ link }}\">Versand</a> werden im Checkout berechnet.",
     "duties_and_taxes_included_shipping_at_checkout_with_policy_without_discounts_with_fees_html": "Zollgebühren und Steuern inbegriffen. Gebühren und Versand werden im Checkout berechnet.",

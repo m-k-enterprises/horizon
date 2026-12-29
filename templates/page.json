@@ -14,19 +14,20 @@
       "blocks": {
         "heading": {
           "type": "text",
-          "name": "t:names.title",
+          "name": "Title",
           "settings": {
             "text": "<h1>{{ closest.page.title }}</h1>",
             "width": "100%",
             "max_width": "normal",
-            "alignment": "left",
+            "alignment": "center",
             "type_preset": "h2",
             "font": "var(--font-body--family)",
-            "font_size": "",
+            "font_size": "1rem",
             "line_height": "normal",
             "letter_spacing": "normal",
             "case": "none",
             "wrap": "pretty",
+            "text_color": "",
             "background": false,
             "background_color": "#00000026",
             "corner_radius": 0,
@@ -39,7 +40,9 @@
         },
         "page-content": {
           "type": "page-content",
-          "settings": {},
+          "settings": {
+            "text_color": ""
+          },
           "blocks": {}
         }
       },
@@ -50,8 +53,9 @@
       "settings": {
         "content_direction": "column",
         "gap": 32,
-        "padding-block-start": 40,
-        "padding-block-end": 80
+        "background_color": "{{ shop.brand.colors.primary[0].foreground }}",
+        "padding-block-start": 60,
+        "padding-block-end": 60
       }
     }
   },

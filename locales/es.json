@@ -378,5 +378,14 @@
       "success_moderated": "Comentario publicado y a la espera de moderación",
       "success": "Comentario publicado"
     }
+  },
+  "shopify": {
+    "checkout": {
+      "payment": {
+        "pending_payment": {
+          "open_test_payment": "Abrir pago de prueba"
+        }
+      }
+    }
   }
 }

@@ -1,0 +1,1157 @@
+{% doc %}
+  Quick order promo.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% liquid
+  if block.settings.discount_id != blank
+    assign discount_parts = block.settings.discount_id | split: '|'
+    assign discount_title = discount_parts[0]
+    assign discount_code = discount_parts[1]
+  endif
+%}
+
+{% style %}
+  .ai-quick-order-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  .ai-quick-order-container-{{ ai_gen_id }} {
+    background-color: {{ block.settings.background_color }};
+    border: {{ block.settings.border_width }}px solid {{ block.settings.border_color }};
+    padding: {{ block.settings.padding }}px;
+    border-radius: {{ block.settings.border_radius }}px;
+  }
+
+  .ai-quick-order-header-{{ ai_gen_id }} {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .ai-quick-order-badge-{{ ai_gen_id }} {
+    display: inline-block;
+    background-color: {{ block.settings.badge_background }};
+    color: {{ block.settings.badge_text_color }};
+    padding: 8px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+    border-radius: {{ block.settings.badge_border_radius }}px;
+  }
+
+  .ai-quick-order-title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.title_size }}px;
+    color: {{ block.settings.title_color }};
+    margin: 0 0 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    line-height: 1.2;
+  }
+
+  .ai-quick-order-description-{{ ai_gen_id }} {
+    font-size: {{ block.settings.description_size }}px;
+    color: {{ block.settings.description_color }};
+    margin: 0 0 16px;
+    line-height: 1.5;
+  }
+
+  .ai-quick-order-discount-info-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .ai-quick-order-discount-title-{{ ai_gen_id }} {
+    font-size: 14px;
+    font-weight: 600;
+    color: {{ block.settings.description_color }};
+  }
+
+  .ai-quick-order-code-{{ ai_gen_id }} {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: {{ block.settings.code_background }};
+    color: {{ block.settings.code_text_color }};
+    padding: 8px 16px;
+    border: 2px dashed {{ block.settings.code_border_color }};
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .ai-quick-order-code-label-{{ ai_gen_id }} {
+    font-size: 12px;
+    font-weight: 400;
+    opacity: 0.8;
+  }
+
+  .ai-quick-order-auto-label-{{ ai_gen_id }} {
+    font-size: 12px;
+    font-weight: 600;
+    color: {{ block.settings.badge_background }};
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .ai-quick-order-form-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin-top: 24px;
+  }
+
+  .ai-quick-order-products-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .ai-quick-order-product-group-{{ ai_gen_id }} {
+    border: {{ block.settings.input_border_width }}px solid {{ block.settings.input_border_color }};
+    border-radius: {{ block.settings.input_border_radius }}px;
+    padding: 16px;
+    background-color: {{ block.settings.product_group_background }};
+  }
+
+  .ai-quick-order-product-title-{{ ai_gen_id }} {
+    font-size: 16px;
+    font-weight: 700;
+    color: {{ block.settings.label_color }};
+    margin: 0 0 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .ai-quick-order-variants-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ai-quick-order-variant-row-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px;
+    border-radius: 4px;
+    transition: background-color 0.2s ease;
+  }
+
+  .ai-quick-order-variant-row-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.input_hover_background }};
+  }
+
+  .ai-quick-order-variant-row-{{ ai_gen_id }}.disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .ai-quick-order-checkbox-wrapper-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    gap: 12px;
+    cursor: pointer;
+  }
+
+  .ai-quick-order-checkbox-{{ ai_gen_id }} {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    accent-color: {{ block.settings.checkbox_color }};
+    flex-shrink: 0;
+  }
+
+  .ai-quick-order-variant-image-{{ ai_gen_id }} {
+    width: {{ block.settings.swatch_size }}px;
+    height: {{ block.settings.swatch_size }}px;
+    object-fit: cover;
+    border-radius: {{ block.settings.swatch_border_radius }}px;
+    border: {{ block.settings.swatch_border_width }}px solid {{ block.settings.swatch_border_color }};
+    flex-shrink: 0;
+  }
+
+  .ai-quick-order-variant-image-placeholder-{{ ai_gen_id }} {
+    width: {{ block.settings.swatch_size }}px;
+    height: {{ block.settings.swatch_size }}px;
+    background-color: {{ block.settings.swatch_placeholder_bg }};
+    border-radius: {{ block.settings.swatch_border_radius }}px;
+    border: {{ block.settings.swatch_border_width }}px solid {{ block.settings.swatch_border_color }};
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .ai-quick-order-variant-image-placeholder-{{ ai_gen_id }} svg {
+    width: 60%;
+    height: 60%;
+    opacity: 0.3;
+  }
+
+  .ai-quick-order-variant-info-{{ ai_gen_id }} {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .ai-quick-order-variant-name-{{ ai_gen_id }} {
+    font-size: 14px;
+    font-weight: 600;
+    color: {{ block.settings.input_text_color }};
+  }
+
+  .ai-quick-order-variant-price-{{ ai_gen_id }} {
+    font-size: 14px;
+    font-weight: 700;
+    color: {{ block.settings.label_color }};
+  }
+
+  .ai-quick-order-variant-soldout-{{ ai_gen_id }} {
+    font-size: 12px;
+    color: {{ block.settings.error_text }};
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .ai-quick-order-quantity-wrapper-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .ai-quick-order-quantity-wrapper-{{ ai_gen_id }}.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .ai-quick-order-qty-button-{{ ai_gen_id }} {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: {{ block.settings.qty_button_background }};
+    color: {{ block.settings.qty_button_text }};
+    border: {{ block.settings.input_border_width }}px solid {{ block.settings.input_border_color }};
+    border-radius: {{ block.settings.input_border_radius }}px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 700;
+    transition: all 0.2s ease;
+  }
+
+  .ai-quick-order-qty-button-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.qty_button_hover_background }};
+    color: {{ block.settings.qty_button_hover_text }};
+  }
+
+  .ai-quick-order-qty-input-{{ ai_gen_id }} {
+    width: 60px;
+    text-align: center;
+    padding: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    border: {{ block.settings.input_border_width }}px solid {{ block.settings.input_border_color }};
+    border-radius: {{ block.settings.input_border_radius }}px;
+    background-color: {{ block.settings.input_background }};
+    color: {{ block.settings.input_text_color }};
+  }
+
+  .ai-quick-order-add-button-{{ ai_gen_id }} {
+    width: 100%;
+    padding: 16px 24px;
+    font-size: 16px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    background-color: {{ block.settings.button_background }};
+    color: {{ block.settings.button_text_color }};
+    border: {{ block.settings.button_border_width }}px solid {{ block.settings.button_border_color }};
+    border-radius: {{ block.settings.button_border_radius }}px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .ai-quick-order-add-button-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.button_hover_background }};
+    color: {{ block.settings.button_hover_text }};
+    border-color: {{ block.settings.button_hover_border }};
+  }
+
+  .ai-quick-order-add-button-{{ ai_gen_id }}:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .ai-quick-order-message-{{ ai_gen_id }} {
+    padding: 12px;
+    border-radius: 4px;
+    font-size: 14px;
+    text-align: center;
+    display: none;
+  }
+
+  .ai-quick-order-message-{{ ai_gen_id }}.success {
+    display: block;
+    background-color: {{ block.settings.success_background }};
+    color: {{ block.settings.success_text }};
+    border: 1px solid {{ block.settings.success_border }};
+  }
+
+  .ai-quick-order-message-{{ ai_gen_id }}.error {
+    display: block;
+    background-color: {{ block.settings.error_background }};
+    color: {{ block.settings.error_text }};
+    border: 1px solid {{ block.settings.error_border }};
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-quick-order-{{ ai_gen_id }} {
+      width: 100%;
+    }
+
+    .ai-quick-order-container-{{ ai_gen_id }} {
+      padding: {{ block.settings.padding | times: 0.75 }}px;
+    }
+
+    .ai-quick-order-title-{{ ai_gen_id }} {
+      font-size: {{ block.settings.title_size | times: 0.75 }}px;
+    }
+
+    .ai-quick-order-variant-row-{{ ai_gen_id }} {
+      flex-wrap: wrap;
+    }
+
+    .ai-quick-order-checkbox-wrapper-{{ ai_gen_id }} {
+      flex: 1 1 100%;
+    }
+
+    .ai-quick-order-quantity-wrapper-{{ ai_gen_id }} {
+      margin-left: 32px;
+    }
+  }
+{% endstyle %}
+
+<quick-order-{{ ai_gen_id }} class="ai-quick-order-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-quick-order-container-{{ ai_gen_id }}">
+    <div class="ai-quick-order-header-{{ ai_gen_id }}">
+      {% if block.settings.show_badge %}
+        <div class="ai-quick-order-badge-{{ ai_gen_id }}">
+          {{ block.settings.badge_text }}
+        </div>
+      {% endif %}
+
+      {% if block.settings.title != blank %}
+        <h2 class="ai-quick-order-title-{{ ai_gen_id }}">
+          {{ block.settings.title }}
+        </h2>
+      {% endif %}
+
+      {% if block.settings.description != blank %}
+        <div class="ai-quick-order-description-{{ ai_gen_id }}">
+          {{ block.settings.description }}
+        </div>
+      {% endif %}
+
+      {% if block.settings.discount_id != blank %}
+        <div class="ai-quick-order-discount-info-{{ ai_gen_id }}">
+          {% if discount_title != blank %}
+            <div class="ai-quick-order-discount-title-{{ ai_gen_id }}">
+              {{ discount_title }}
+            </div>
+          {% endif %}
+          {% if discount_code != blank %}
+            <div class="ai-quick-order-code-{{ ai_gen_id }}">
+              <span class="ai-quick-order-code-label-{{ ai_gen_id }}">Code:</span>
+              <span>{{ discount_code }}</span>
+            </div>
+          {% else %}
+            <div class="ai-quick-order-auto-label-{{ ai_gen_id }}">
+              Automatic discount applied at checkout
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="ai-quick-order-form-{{ ai_gen_id }}">
+      <div class="ai-quick-order-products-{{ ai_gen_id }}">
+        {% for i in (1..5) %}
+          {% assign product_key = 'product_' | append: i %}
+          {% assign product = block.settings[product_key] %}
+
+          {% if product != blank %}
+            <div class="ai-quick-order-product-group-{{ ai_gen_id }}">
+              <h3 class="ai-quick-order-product-title-{{ ai_gen_id }}">
+                {{ product.title }}
+              </h3>
+
+              <div class="ai-quick-order-variants-{{ ai_gen_id }}">
+                {% for variant in product.variants %}
+                  <div class="ai-quick-order-variant-row-{{ ai_gen_id }} {% unless variant.available %}disabled{% endunless %}" data-variant-row>
+                    <label class="ai-quick-order-checkbox-wrapper-{{ ai_gen_id }}">
+                      <input
+                        type="checkbox"
+                        class="ai-quick-order-checkbox-{{ ai_gen_id }}"
+                        data-variant-checkbox
+                        data-variant-id="{{ variant.id }}"
+                        {% unless variant.available %}disabled{% endunless %}
+                      >
+
+                      {% if variant.image %}
+                        <img
+                          src="{{ variant.image | image_url: width: 200 }}"
+                          alt="{{ variant.title | escape }}"
+                          class="ai-quick-order-variant-image-{{ ai_gen_id }}"
+                          loading="lazy"
+                          width="{{ block.settings.swatch_size }}"
+                          height="{{ block.settings.swatch_size }}"
+                        >
+                      {% elsif product.featured_image %}
+                        <img
+                          src="{{ product.featured_image | image_url: width: 200 }}"
+                          alt="{{ product.title | escape }}"
+                          class="ai-quick-order-variant-image-{{ ai_gen_id }}"
+                          loading="lazy"
+                          width="{{ block.settings.swatch_size }}"
+                          height="{{ block.settings.swatch_size }}"
+                        >
+                      {% else %}
+                        <div class="ai-quick-order-variant-image-placeholder-{{ ai_gen_id }}">
+                          {{ 'product-1' | placeholder_svg_tag }}
+                        </div>
+                      {% endif %}
+
+                      <div class="ai-quick-order-variant-info-{{ ai_gen_id }}">
+                        <div class="ai-quick-order-variant-name-{{ ai_gen_id }}">
+                          {% if variant.title == 'Default Title' %}
+                            {{ product.title }}
+                          {% else %}
+                            {{ variant.title }}
+                          {% endif %}
+                        </div>
+                        <div class="ai-quick-order-variant-price-{{ ai_gen_id }}">
+                          {{ variant.price | money }}
+                        </div>
+                        {% unless variant.available %}
+                          <div class="ai-quick-order-variant-soldout-{{ ai_gen_id }}">
+                            Sold out
+                          </div>
+                        {% endunless %}
+                      </div>
+                    </label>
+
+                    {% if variant.available %}
+                      <div class="ai-quick-order-quantity-wrapper-{{ ai_gen_id }}" data-quantity-wrapper>
+                        <button
+                          type="button"
+                          class="ai-quick-order-qty-button-{{ ai_gen_id }}"
+                          data-qty-decrease
+                          aria-label="Decrease quantity"
+                        >
+                          −
+                        </button>
+                        <input
+                          type="number"
+                          class="ai-quick-order-qty-input-{{ ai_gen_id }}"
+                          value="{{ block.settings.default_quantity }}"
+                          min="1"
+                          max="99"
+                          data-qty-input
+                        >
+                        <button
+                          type="button"
+                          class="ai-quick-order-qty-button-{{ ai_gen_id }}"
+                          data-qty-increase
+                          aria-label="Increase quantity"
+                        >
+                          +
+                        </button>
+                      </div>
+                    {% endif %}
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      <button
+        type="button"
+        class="ai-quick-order-add-button-{{ ai_gen_id }}"
+        data-add-to-cart
+        disabled
+      >
+        {{ block.settings.button_text }}
+      </button>
+
+      <div class="ai-quick-order-message-{{ ai_gen_id }}" data-message></div>
+    </div>
+  </div>
+</quick-order-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class QuickOrder{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.variantRows = this.querySelectorAll('[data-variant-row]');
+        this.addButton = this.querySelector('[data-add-to-cart]');
+        this.message = this.querySelector('[data-message]');
+        this.discountCode = '{{ discount_code }}';
+      }
+
+      connectedCallback() {
+        this.setupEventListeners();
+      }
+
+      setupEventListeners() {
+        this.variantRows.forEach(row => {
+          const checkbox = row.querySelector('[data-variant-checkbox]');
+          const quantityWrapper = row.querySelector('[data-quantity-wrapper]');
+          const qtyInput = row.querySelector('[data-qty-input]');
+          const qtyDecrease = row.querySelector('[data-qty-decrease]');
+          const qtyIncrease = row.querySelector('[data-qty-increase]');
+
+          if (!checkbox) return;
+
+          checkbox.addEventListener('change', () => {
+            if (quantityWrapper) {
+              if (checkbox.checked) {
+                quantityWrapper.classList.add('active');
+              } else {
+                quantityWrapper.classList.remove('active');
+              }
+            }
+            this.updateAddButton();
+            this.hideMessage();
+          });
+
+          if (qtyDecrease && qtyInput) {
+            qtyDecrease.addEventListener('click', (e) => {
+              e.preventDefault();
+              const currentValue = parseInt(qtyInput.value) || 1;
+              if (currentValue > 1) {
+                qtyInput.value = currentValue - 1;
+              }
+            });
+          }
+
+          if (qtyIncrease && qtyInput) {
+            qtyIncrease.addEventListener('click', (e) => {
+              e.preventDefault();
+              const currentValue = parseInt(qtyInput.value) || 1;
+              if (currentValue < 99) {
+                qtyInput.value = currentValue + 1;
+              }
+            });
+          }
+
+          if (qtyInput) {
+            qtyInput.addEventListener('change', () => {
+              let value = parseInt(qtyInput.value) || 1;
+              if (value < 1) value = 1;
+              if (value > 99) value = 99;
+              qtyInput.value = value;
+            });
+          }
+        });
+
+        this.addButton.addEventListener('click', () => {
+          this.addToCart();
+        });
+      }
+
+      updateAddButton() {
+        const hasSelection = Array.from(this.querySelectorAll('[data-variant-checkbox]'))
+          .some(checkbox => checkbox.checked);
+        this.addButton.disabled = !hasSelection;
+      }
+
+      getSelectedItems() {
+        const items = [];
+        this.variantRows.forEach(row => {
+          const checkbox = row.querySelector('[data-variant-checkbox]');
+          const qtyInput = row.querySelector('[data-qty-input]');
+
+          if (checkbox && checkbox.checked) {
+            const variantId = checkbox.dataset.variantId;
+            const quantity = qtyInput ? parseInt(qtyInput.value) || 1 : 1;
+            items.push({ id: variantId, quantity: quantity });
+          }
+        });
+        return items;
+      }
+
+      async addToCart() {
+        const items = this.getSelectedItems();
+
+        if (items.length === 0) {
+          this.showMessage('Please select at least one product', 'error');
+          return;
+        }
+
+        this.addButton.disabled = true;
+        this.addButton.textContent = 'Adding...';
+
+        try {
+          const response = await fetch('/cart/add.js', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ items: items })
+          });
+
+          if (!response.ok) {
+            throw new Error('Failed to add to cart');
+          }
+
+          const data = await response.json();
+
+          if (this.discountCode) {
+            try {
+              await fetch('/cart/update.js', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                  attributes: {
+                    discount_code: this.discountCode
+                  }
+                })
+              });
+            } catch (discountError) {
+              console.log('Discount code stored in cart attributes');
+            }
+          }
+
+          const itemCount = items.length;
+          const totalQty = items.reduce((sum, item) => sum + item.quantity, 0);
+          this.showMessage(`Added ${totalQty} item${totalQty > 1 ? 's' : ''} to cart successfully!`, 'success');
+
+          document.dispatchEvent(new CustomEvent('cart:refresh'));
+
+          setTimeout(() => {
+            this.querySelectorAll('[data-variant-checkbox]').forEach(checkbox => {
+              checkbox.checked = false;
+            });
+            this.querySelectorAll('[data-quantity-wrapper]').forEach(wrapper => {
+              wrapper.classList.remove('active');
+            });
+            this.querySelectorAll('[data-qty-input]').forEach(input => {
+              input.value = {{ block.settings.default_quantity }};
+            });
+            this.addButton.disabled = true;
+            this.addButton.textContent = '{{ block.settings.button_text }}';
+            this.hideMessage();
+          }, 2000);
+
+        } catch (error) {
+          this.showMessage('Error adding to cart. Please try again.', 'error');
+          this.addButton.disabled = false;
+          this.addButton.textContent = '{{ block.settings.button_text }}';
+        }
+      }
+
+      showMessage(text, type) {
+        this.message.textContent = text;
+        this.message.className = 'ai-quick-order-message-{{ ai_gen_id }} ' + type;
+      }
+
+      hideMessage() {
+        this.message.className = 'ai-quick-order-message-{{ ai_gen_id }}';
+        this.message.textContent = '';
+      }
+    }
+
+    customElements.define('quick-order-{{ ai_gen_id }}', QuickOrder{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Quick order promo",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Promotion details"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_badge",
+      "label": "Show badge",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "badge_text",
+      "label": "Badge text",
+      "default": "Special Offer"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Buy 2 Get 1 Free"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Select your products and add them to cart to enjoy this exclusive offer."
+    },
+    {
+      "type": "text",
+      "id": "discount_id",
+      "label": "Discount",
+      "info": "Enter discount as: Title|CODE (e.g., 'Buy 2 Get 1 Free|B2G1FREE') or just 'Title' for automatic discounts"
+    },
+    {
+      "type": "header",
+      "content": "Products"
+    },
+    {
+      "type": "product",
+      "id": "product_1",
+      "label": "Product 1"
+    },
+    {
+      "type": "product",
+      "id": "product_2",
+      "label": "Product 2"
+    },
+    {
+      "type": "product",
+      "id": "product_3",
+      "label": "Product 3"
+    },
+    {
+      "type": "product",
+      "id": "product_4",
+      "label": "Product 4"
+    },
+    {
+      "type": "product",
+      "id": "product_5",
+      "label": "Product 5"
+    },
+    {
+      "type": "header",
+      "content": "Form settings"
+    },
+    {
+      "type": "range",
+      "id": "default_quantity",
+      "label": "Default quantity",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "default": 2
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Button text",
+      "default": "Add to cart"
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "header",
+      "content": "Variant swatches"
+    },
+    {
+      "type": "range",
+      "id": "swatch_size",
+      "label": "Swatch size",
+      "min": 40,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "swatch_border_width",
+      "label": "Border width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "default": 2
+    },
+    {
+      "type": "color",
+      "id": "swatch_border_color",
+      "label": "Border color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "swatch_border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "swatch_placeholder_bg",
+      "label": "Placeholder background",
+      "default": "#f5f5f5"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background",
+      "default": "#f5f5f5"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "badge_background",
+      "label": "Badge background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "badge_text_color",
+      "label": "Badge text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "description_color",
+      "label": "Description",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "label_color",
+      "label": "Labels",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "code_background",
+      "label": "Code background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "code_text_color",
+      "label": "Code text",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "code_border_color",
+      "label": "Code border",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Product groups"
+    },
+    {
+      "type": "color",
+      "id": "product_group_background",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "checkbox_color",
+      "label": "Checkbox",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Input style"
+    },
+    {
+      "type": "color",
+      "id": "input_background",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "input_text_color",
+      "label": "Text",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "input_border_color",
+      "label": "Border",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "input_hover_background",
+      "label": "Hover background",
+      "default": "#f5f5f5"
+    },
+    {
+      "type": "range",
+      "id": "input_border_width",
+      "label": "Border width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "input_border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Quantity buttons"
+    },
+    {
+      "type": "color",
+      "id": "qty_button_background",
+      "label": "Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "qty_button_text",
+      "label": "Text",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "qty_button_hover_background",
+      "label": "Hover background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "qty_button_hover_text",
+      "label": "Hover text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Add to cart button"
+    },
+    {
+      "type": "color",
+      "id": "button_background",
+      "label": "Background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_border_color",
+      "label": "Border",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_background",
+      "label": "Hover background",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_text",
+      "label": "Hover text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_border",
+      "label": "Hover border",
+      "default": "#333333"
+    },
+    {
+      "type": "range",
+      "id": "button_border_width",
+      "label": "Border width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "button_border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Messages"
+    },
+    {
+      "type": "color",
+      "id": "success_background",
+      "label": "Success background",
+      "default": "#d4edda"
+    },
+    {
+      "type": "color",
+      "id": "success_text",
+      "label": "Success text",
+      "default": "#155724"
+    },
+    {
+      "type": "color",
+      "id": "success_border",
+      "label": "Success border",
+      "default": "#c3e6cb"
+    },
+    {
+      "type": "color",
+      "id": "error_background",
+      "label": "Error background",
+      "default": "#f8d7da"
+    },
+    {
+      "type": "color",
+      "id": "error_text",
+      "label": "Error text",
+      "default": "#721c24"
+    },
+    {
+      "type": "color",
+      "id": "error_border",
+      "label": "Error border",
+      "default": "#f5c6cb"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "padding",
+      "label": "Padding",
+      "min": 20,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "border_width",
+      "label": "Border width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "border_radius",
+      "label": "Border radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "badge_border_radius",
+      "label": "Badge border radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Title size",
+      "min": 20,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "description_size",
+      "label": "Description size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    }
+  ],
+  "presets": [
+    {
+      "name": "Quick order promo"
+    }
+  ]
+}
+{% endschema %}

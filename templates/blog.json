@@ -14,14 +14,14 @@
       "blocks": {
         "title": {
           "type": "text",
-          "name": "t:names.title",
+          "name": "Title",
           "settings": {
-            "text": "<h1>{{ closest.blog.title }}</h1>",
+            "text": "<p>{{ closest.blog.title }}</p>",
             "width": "fit-content",
             "max_width": "narrow",
             "alignment": "left",
             "type_preset": "h2",
-            "font": "var(--font-body--family)",
+            "font": "var(--font-primary--family)",
             "font_size": "",
             "line_height": "normal",
             "letter_spacing": "normal",
@@ -49,8 +49,8 @@
               "name": "t:names.title",
               "static": true,
               "settings": {
-                "type_preset": "h4",
-                "font": "var(--font-body--family)",
+                "type_preset": "h5",
+                "font": "var(--font-primary--family)",
                 "font_size": "",
                 "line_height": "normal",
                 "letter_spacing": "normal",
@@ -74,7 +74,7 @@
               "settings": {
                 "show_date": true,
                 "show_author": false,
-                "type_preset": "",
+                "type_preset": "h6",
                 "alignment": "left",
                 "show_alignment": false,
                 "padding-block-start": 0,
@@ -86,11 +86,11 @@
               "type": "_blog-post-image",
               "static": true,
               "settings": {
-                "height": "large",
+                "height": "medium",
                 "border": "none",
                 "border_width": 1,
                 "border_opacity": 100,
-                "border_radius": 4
+                "border_radius": 0
               },
               "blocks": {}
             }
@@ -102,8 +102,9 @@
         "title"
       ],
       "settings": {
-        "padding-block-start": 0,
-        "padding-block-end": 48
+        "background_color": "{{ shop.brand.colors.primary[0].foreground }}",
+        "padding-block-start": 40,
+        "padding-block-end": 60
       }
     }
   },

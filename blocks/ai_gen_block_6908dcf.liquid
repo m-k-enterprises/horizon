@@ -1,0 +1,416 @@
+{% doc %}
+  Dynamic Cart Banner.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-dynamic-banner-{{ ai_gen_id }} {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background-color: {{ block.settings.background_color }};
+    color: {{ block.settings.text_color }};
+    padding: 12px 20px;
+    text-align: center;
+    font-size: {{ block.settings.font_size }}px;
+    font-weight: {{ block.settings.font_weight }};
+    border-bottom: {{ block.settings.border_width }}px solid {{ block.settings.border_color }};
+    transform: translateY(-100%);
+    transition: transform 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .ai-dynamic-banner-{{ ai_gen_id }}.show {
+    transform: translateY(0);
+  }
+
+  .ai-dynamic-banner-{{ ai_gen_id }}__content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .ai-dynamic-banner-{{ ai_gen_id }}__icon {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+  }
+
+  .ai-dynamic-banner-{{ ai_gen_id }}__text {
+    flex-grow: 1;
+  }
+
+  .ai-dynamic-banner-{{ ai_gen_id }}__close {
+    background: none;
+    border: none;
+    color: {{ block.settings.text_color }};
+    cursor: pointer;
+    padding: 4px;
+    opacity: 0.7;
+    flex-shrink: 0;
+  }
+
+  .ai-dynamic-banner-{{ ai_gen_id }}__close:hover {
+    opacity: 1;
+  }
+
+  .ai-dynamic-banner-{{ ai_gen_id }}__cta {
+    background-color: {{ block.settings.cta_background_color }};
+    color: {{ block.settings.cta_text_color }};
+    border: none;
+    padding: 8px 16px;
+    border-radius: {{ block.settings.cta_border_radius }}px;
+    cursor: pointer;
+    font-size: 14px;
+    text-decoration: none;
+    display: inline-block;
+    margin-left: 10px;
+  }
+
+  .ai-dynamic-banner-{{ ai_gen_id }}__cta:hover {
+    background-color: {{ block.settings.cta_hover_color }};
+  }
+
+  body.ai-banner-shown-{{ ai_gen_id }} {
+    padding-top: 60px;
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-dynamic-banner-{{ ai_gen_id }}__content {
+      flex-direction: column;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .ai-dynamic-banner-{{ ai_gen_id }}__text {
+      font-size: {{ block.settings.font_size | times: 0.9 }}px;
+    }
+
+    body.ai-banner-shown-{{ ai_gen_id }} {
+      padding-top: 80px;
+    }
+  }
+{% endstyle %}
+
+<dynamic-banner-{{ ai_gen_id }}
+  class="ai-dynamic-banner-{{ ai_gen_id }}"
+  data-min-cart-items="{{ block.settings.min_cart_items }}"
+  data-target-cart-items="{{ block.settings.target_cart_items }}"
+  data-show-delay="{{ block.settings.show_delay }}"
+  data-auto-hide-delay="{{ block.settings.auto_hide_delay }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="ai-dynamic-banner-{{ ai_gen_id }}__content">
+    {% if block.settings.show_icon %}
+      <div class="ai-dynamic-banner-{{ ai_gen_id }}__icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+        </svg>
+      </div>
+    {% endif %}
+
+    <div class="ai-dynamic-banner-{{ ai_gen_id }}__text">
+      <span class="ai-dynamic-banner-{{ ai_gen_id }}__message">{{ block.settings.banner_message }}</span>
+      {% if block.settings.cta_text != blank and block.settings.cta_url != blank %}
+        <a href="{{ block.settings.cta_url }}" class="ai-dynamic-banner-{{ ai_gen_id }}__cta">
+          {{ block.settings.cta_text }}
+        </a>
+      {% endif %}
+    </div>
+
+    {% if block.settings.show_close_button %}
+      <button class="ai-dynamic-banner-{{ ai_gen_id }}__close" aria-label="Close banner">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    {% endif %}
+  </div>
+</dynamic-banner-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class DynamicBanner{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.minCartItems = parseInt(this.dataset.minCartItems) || 2;
+        this.targetCartItems = parseInt(this.dataset.targetCartItems) || 3;
+        this.showDelay = parseInt(this.dataset.showDelay) || 3000;
+        this.autoHideDelay = parseInt(this.dataset.autoHideDelay) || 0;
+        this.isVisible = false;
+        this.hideTimeout = null;
+      }
+
+      connectedCallback() {
+        this.setupEventListeners();
+        this.checkCartConditions();
+
+        if (this.showDelay > 0) {
+          setTimeout(() => {
+            this.checkCartConditions();
+          }, this.showDelay);
+        }
+      }
+
+      setupEventListeners() {
+        const closeButton = this.querySelector('.ai-dynamic-banner-{{ ai_gen_id }}__close');
+        if (closeButton) {
+          closeButton.addEventListener('click', () => {
+            this.hideBanner();
+          });
+        }
+
+        document.addEventListener('cart:updated', () => {
+          this.checkCartConditions();
+        });
+
+        window.addEventListener('storage', (e) => {
+          if (e.key === 'cart') {
+            this.checkCartConditions();
+          }
+        });
+      }
+
+      async checkCartConditions() {
+        try {
+          const response = await fetch('/cart.js');
+          const cart = await response.json();
+          const cartItemCount = cart.item_count;
+
+          if (cartItemCount >= this.minCartItems && cartItemCount < this.targetCartItems) {
+            this.showBanner();
+          } else {
+            this.hideBanner();
+          }
+        } catch (error) {
+          console.error('Error fetching cart data:', error);
+        }
+      }
+
+      showBanner() {
+        if (!this.isVisible) {
+          this.classList.add('show');
+          document.body.classList.add('ai-banner-shown-{{ ai_gen_id }}');
+          this.isVisible = true;
+
+          if (this.autoHideDelay > 0) {
+            this.hideTimeout = setTimeout(() => {
+              this.hideBanner();
+            }, this.autoHideDelay);
+          }
+        }
+      }
+
+      hideBanner() {
+        if (this.isVisible) {
+          this.classList.remove('show');
+          document.body.classList.remove('ai-banner-shown-{{ ai_gen_id }}');
+          this.isVisible = false;
+
+          if (this.hideTimeout) {
+            clearTimeout(this.hideTimeout);
+            this.hideTimeout = null;
+          }
+        }
+      }
+    }
+
+    customElements.define('dynamic-banner-{{ ai_gen_id }}', DynamicBanner{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Dynamic Cart Banner",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Banner Content"
+    },
+    {
+      "type": "text",
+      "id": "banner_message",
+      "label": "Banner message",
+      "default": "Add one more item to get Buy 2 Get 1 Free!"
+    },
+    {
+      "type": "text",
+      "id": "cta_text",
+      "label": "Call to action text",
+      "default": "Shop Now"
+    },
+    {
+      "type": "url",
+      "id": "cta_url",
+      "label": "Call to action URL"
+    },
+    {
+      "type": "header",
+      "content": "Display Conditions"
+    },
+    {
+      "type": "range",
+      "id": "min_cart_items",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "label": "Minimum cart items to show",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "target_cart_items",
+      "min": 2,
+      "max": 15,
+      "step": 1,
+      "label": "Target cart items for offer",
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "show_delay",
+      "min": 0,
+      "max": 9000,
+      "step": 500,
+      "unit": "ms",
+      "label": "Show delay",
+      "default": 3000
+    },
+    {
+      "type": "range",
+      "id": "auto_hide_delay",
+      "min": 0,
+      "max": 9000,
+      "step": 500,
+      "unit": "ms",
+      "label": "Auto hide delay (0 = never)",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Appearance"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_icon",
+      "label": "Show icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_close_button",
+      "label": "Show close button",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#000f9f"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "border_width",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "unit": "px",
+      "label": "Border width",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "font_weight",
+      "label": "Font weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Normal"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semi-bold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "default": "500"
+    },
+    {
+      "type": "header",
+      "content": "Call to Action Button"
+    },
+    {
+      "type": "color",
+      "id": "cta_background_color",
+      "label": "CTA background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "cta_text_color",
+      "label": "CTA text color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "cta_hover_color",
+      "label": "CTA hover color",
+      "default": "#f0f0f0"
+    },
+    {
+      "type": "range",
+      "id": "cta_border_radius",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "CTA border radius",
+      "default": 4
+    }
+  ],
+  "presets": [
+    {
+      "name": "Dynamic Cart Banner"
+    }
+  ]
+}
+{% endschema %}
