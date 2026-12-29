@@ -128,6 +128,12 @@
       "placeholder": "t:settings.default"
     },
     {
+      "type": "color",
+      "id": "background_color_dark",
+      "label": "t:settings.dark_background",
+      "placeholder": "t:settings.dark_color_fallback"
+    },
+    {
       "type": "header",
       "content": "t:content.borders"
     },
@@ -174,6 +180,13 @@
       "id": "border_color",
       "label": "t:settings.color",
       "placeholder": "t:settings.default",
+      "visible_if": "{{ block.settings.border != 'none' }}"
+    },
+    {
+      "type": "color",
+      "id": "border_color_dark",
+      "label": "t:settings.dark_color",
+      "placeholder": "t:settings.dark_color_fallback",
       "visible_if": "{{ block.settings.border != 'none' }}"
     },
     {

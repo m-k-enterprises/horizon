@@ -1,9 +1,9 @@
 {% assign block_settings = block.settings %}
 {% liquid
   assign custom_color = false
-  if block_settings.background_color != blank or block_settings.text_color != blank
+  if block_settings.background_color != blank or block_settings.background_color_dark != blank or block_settings.text_color != blank or block_settings.text_color_dark != blank
     assign custom_color = true
-    render 'contrast-override', background_color: block_settings.background_color, text_color: block_settings.text_color, section_id: block.id
+    render 'contrast-override', color_settings: block_settings, section_id: block.id
   endif
 %}
 
@@ -160,9 +160,21 @@
     },
     {
       "type": "color",
+      "id": "background_color_dark",
+      "label": "t:settings.dark_background",
+      "placeholder": "t:settings.dark_color_fallback"
+    },
+    {
+      "type": "color",
       "id": "text_color",
       "label": "t:settings.text_color",
       "placeholder": "t:settings.default"
+    },
+    {
+      "type": "color",
+      "id": "text_color_dark",
+      "label": "t:settings.dark_text",
+      "placeholder": "t:settings.dark_color_fallback"
     },
     {
       "type": "paragraph",
@@ -215,6 +227,13 @@
       "id": "border_color",
       "label": "t:settings.color",
       "placeholder": "t:settings.default",
+      "visible_if": "{{ block.settings.border != 'none' }}"
+    },
+    {
+      "type": "color",
+      "id": "border_color_dark",
+      "label": "t:settings.dark_color",
+      "placeholder": "t:settings.dark_color_fallback",
       "visible_if": "{{ block.settings.border != 'none' }}"
     },
     {

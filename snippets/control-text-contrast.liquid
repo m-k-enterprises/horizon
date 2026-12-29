@@ -1,0 +1,27 @@
+{%- doc -%}
+  Checks inherited text against a control background. Returns the CSS colour and
+  RGB channels separated by ||, matching the palette used by contrast-colors.
+
+  @param {color} background - Effective control background.
+  @param {color} text - Inherited text to try before picking a palette extreme.
+
+  @example
+  {% capture result %}{% render 'control-text-contrast', background: background, text: settings.page_text_color %}{% endcapture %}
+  {% assign colors = result | split: '||' %}
+{%- enddoc -%}
+
+{%- liquid
+  assign contrast = background | color_contrast: text
+  if contrast >= 4.5
+    echo text
+    echo '||'
+    echo text.rgb
+  else
+    assign brightness = background | color_brightness
+    if brightness > 128
+      echo 'var(--palette-darkest)||var(--palette-darkest-rgb)'
+    else
+      echo 'var(--palette-lightest)||var(--palette-lightest-rgb)'
+    endif
+  endif
+-%}

@@ -10,8 +10,8 @@
   assign show_image = false
   assign show_video = false
 
-  if block_settings.background_color != blank
-    render 'contrast-override', background_color: block_settings.background_color, section_id: block.id
+  if block_settings.background_color != blank or block_settings.background_color_dark != blank
+    render 'contrast-override', color_settings: block_settings, section_id: block.id
   endif
 
   if block_settings.media_type == 'image'
@@ -27,7 +27,7 @@
   class="
     media-block
     spacing-style
-    {% if block_settings.background_color != blank %} color-custom-{{ block.id }}{% endif %}
+    {% if block_settings.background_color != blank or block_settings.background_color_dark != blank %} color-custom-{{ block.id }}{% endif %}
     {% if show_image and block_settings.image_position == 'contain' or show_video and block_settings.video_position == 'contain' %}
       media-block--contain
     {% endif %}

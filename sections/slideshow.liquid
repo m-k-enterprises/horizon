@@ -60,20 +60,21 @@
 %}
 
 {% liquid
-  if section.settings.background_color != blank
+  if section.settings.background_color != blank or section.settings.background_color_dark != blank
+    assign custom_background = true
     assign skip_section_contrast = false
     if section.settings.content_position == 'on-media'
       assign skip_section_contrast = true
     endif
-    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id, skip_contrast: skip_section_contrast
+    render 'contrast-override', color_settings: section.settings, section_id: section.id, skip_contrast: skip_section_contrast
   endif
 %}
 
 <div
-  class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  class="section-background{% if custom_background %} color-custom-{{ section.id }}{% endif %}"
 ></div>
 <div
-  class="slideshow-section spacing-style section {{ section_width_class }}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %} disable-section-top-offset"
+  class="slideshow-section spacing-style section {{ section_width_class }}{% if custom_background %} color-custom-{{ section.id }}{% endif %} disable-section-top-offset"
   style="{% render 'spacing-padding', settings: section.settings %}; --slideshow-gap: {{ section.settings.slideshow_gap }}px;{% if rounded_slide_corners %} --corner-radius: {{ section.settings.corner_radius }}px;{% endif %}"
 >
   <h2 class="visually-hidden">{{ 'accessibility.slideshow' | t }}</h2>
@@ -299,6 +300,12 @@
       "id": "background_color",
       "label": "t:settings.background_color",
       "placeholder": "t:settings.default"
+    },
+    {
+      "type": "color",
+      "id": "background_color_dark",
+      "label": "t:settings.dark_background",
+      "placeholder": "t:settings.dark_color_fallback"
     },
     {
       "type": "header",

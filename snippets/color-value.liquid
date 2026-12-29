@@ -1,0 +1,28 @@
+{%- doc -%}
+  Outputs a colour or its channels for an inline style. The two inherited switches
+  in theme-styles-variables leave only the active value in the declaration.
+
+  @param {string} [color] - Original colour or CSS value.
+  @param {string} [dark_color] - Optional replacement in dark mode.
+  @param {string} [format] - Use rgb or rgba for raw channels.
+  @param {string} [fallback] - CSS value for a blank original, in the requested format.
+{%- enddoc -%}
+
+{%- liquid
+  assign original = color
+  assign dark = dark_color
+  if format == 'rgb'
+    assign original = color.rgb
+    assign dark = dark_color.rgb
+  elsif format == 'rgba'
+    assign original = color.rgba
+    assign dark = dark_color.rgba
+  endif
+  assign original = original | default: fallback
+-%}
+
+{%- if dark != blank and dark != original -%}
+  var(--horizon-light, {{ original }}) var(--horizon-dark, {{ dark }})
+{%- else -%}
+  {{- original -}}
+{%- endif -%}

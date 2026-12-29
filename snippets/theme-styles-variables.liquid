@@ -124,6 +124,14 @@
   %}
 
   :root {
+    /* An initial value selects the var() fallback. A space suppresses the inactive inline colour. */
+    --horizon-light: initial;
+    --horizon-dark: ;
+
+    /* Text on a fixed solid surface needs its own contrast check when an ancestor changes colour. */
+    --horizon-inherit: initial;
+    --horizon-contrast: ;
+
     /* Safe area insets — non-zero on notched devices because meta-tags.liquid sets viewport-fit=cover */
     --safe-area-inset-top: env(safe-area-inset-top, 0px);
     --safe-area-inset-right: env(safe-area-inset-right, 0px);
@@ -372,8 +380,10 @@
     --menu-font-2xl--line-height: calc(1.1 + 0.5 * min(16 / 28));
 
     /* Colors */
-    --color-error: #8B0000;
-    --color-success: #006400;
+    --color-error-base: #8B0000;
+    --color-success-base: #006400;
+    --color-error: var(--color-error-base);
+    --color-success: var(--color-success-base);
     --color-white: #FFFFFF;
     --color-white-rgb: 255 255 255;
     --color-instock: #3ED660;
@@ -678,8 +688,33 @@
   }
 
   .custom-color-quick-add {
-    --quick-add-background: {{ settings.quick_add_background }};
-    --quick-add-foreground: {{ settings.quick_add_text }};
+    --quick-add-background: var(--color-quick-add-background);
+    --quick-add-foreground: var(--color-quick-add-text);
+  }
+
+  @media screen and (prefers-color-scheme: dark) {
+    :root {
+      --horizon-light: ;
+      --horizon-dark: initial;
+      {% if settings.page_background_color_dark != blank or settings.page_text_color_dark != blank %}
+        --horizon-inherit: ;
+        --horizon-contrast: initial;
+      {% endif %}
+
+      {% if settings.page_background_color_dark != blank %}
+        /* Status icons inherit the local text colour, including in sections that remain light. */
+        @supports (color: color-mix(in srgb, currentColor, currentColor)) {
+          --color-error: color-mix(in srgb, var(--color-error-base), currentColor 70%);
+          --color-success: color-mix(in srgb, var(--color-success-base), currentColor 70%);
+        }
+      {% endif %}
+      {% if settings.popover_border_color_dark != blank %}
+        --style-border-popover: {{ settings.popover_border_width }}px solid {{ settings.popover_border_color_dark }};
+      {% endif %}
+      {% if settings.drawer_border_color_dark != blank %}
+        --style-border-drawer: 1px solid {{ settings.drawer_border_color_dark }};
+      {% endif %}
+    }
   }
 {% endstyle %}
 
@@ -687,6 +722,10 @@
   background_color: settings.popover_background_color,
   text_color: settings.popover_text_color,
   border_color: settings.popover_border_color,
+  dark_background_color: settings.popover_background_color_dark,
+  dark_text_color: settings.popover_text_color_dark,
+  dark_border_color: settings.popover_border_color_dark,
+  default_text_color: settings.color_palette.foreground,
   section_id: 'popover',
   preset: 'ui'
 %}
@@ -695,6 +734,10 @@
   background_color: settings.drawer_background_color,
   text_color: settings.drawer_text_color,
   border_color: settings.drawer_border_color,
+  dark_background_color: settings.drawer_background_color_dark,
+  dark_text_color: settings.drawer_text_color_dark,
+  dark_border_color: settings.drawer_border_color_dark,
+  default_text_color: settings.color_palette.foreground,
   section_id: 'drawer',
   preset: 'ui'
 %}
@@ -702,6 +745,8 @@
 {% render 'contrast-override',
   background_color: settings.badge_sale_background_color,
   text_color: settings.badge_sale_text_color,
+  dark_background_color: settings.badge_sale_background_color_dark,
+  dark_text_color: settings.badge_sale_text_color_dark,
   section_id: 'badge-sale',
   preset: 'ui'
 %}
@@ -709,6 +754,9 @@
 {% render 'contrast-override',
   background_color: settings.badge_sold_out_background_color,
   text_color: settings.badge_sold_out_text_color,
+  dark_background_color: settings.badge_sold_out_background_color_dark,
+  dark_text_color: settings.badge_sold_out_text_color_dark,
+  default_text_color: settings.color_palette.foreground,
   section_id: 'badge-sold-out',
   preset: 'ui'
 %}

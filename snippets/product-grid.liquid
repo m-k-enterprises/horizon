@@ -10,8 +10,8 @@
 {%- enddoc -%}
 
 {%- liquid
-  if section.settings.background_color != blank
-    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  if section.settings.background_color != blank or section.settings.background_color_dark != blank
+    render 'contrast-override', color_settings: section.settings, section_id: section.id
   endif
 -%}
 
@@ -79,7 +79,7 @@
   id="ResultsList"
   class="
     grid main-collection-grid
-    {%- if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}
+    {%- if section.settings.background_color != blank or section.settings.background_color_dark != blank %} color-custom-{{ section.id }}{% endif %}
     {%- if section.settings.product_grid_width == 'full-width' %} collection-wrapper--full-width{% endif %}
     {%- if section.settings.full_width_on_mobile == true %} collection-wrapper--full-width-on-mobile{% endif %}
     spacing-style

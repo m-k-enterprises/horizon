@@ -6,12 +6,18 @@
   ></script>
 {% endif %}
 
-{% render 'contrast-override', background_color: section.settings.background_color, section_id: section.id %}
+{% render 'contrast-override', color_settings: section.settings, section_id: section.id %}
 
 <div class="section-background color-custom-{{ section.id }}"></div>
 <aside
   class="announcement-bar spacing-style section section--{{ section.settings.section_width }} color-custom-{{ section.id }}"
-  style="{% render 'spacing-padding', settings: section.settings %}; --border-bottom-width: {{ section.settings.divider_width }}px;{% if section.settings.divider_color != blank %} --color-border: {{ section.settings.divider_color }};{% endif %}"
+  style="
+    {% render 'spacing-padding', settings: section.settings %}
+    --border-bottom-width: {{ section.settings.divider_width }}px;
+    {% if section.settings.divider_color != blank or section.settings.divider_color_dark != blank %}
+      --color-border: {% render 'color-value', color: section.settings.divider_color, dark_color: section.settings.divider_color_dark, fallback: 'rgb(var(--color-border-rgb))' %};
+    {% endif %}
+  "
 >
   {% liquid
     assign autoplay = false
@@ -176,6 +182,12 @@
       "placeholder": "t:settings.default"
     },
     {
+      "type": "color",
+      "id": "background_color_dark",
+      "label": "t:settings.dark_background",
+      "placeholder": "t:settings.dark_color_fallback"
+    },
+    {
       "type": "range",
       "id": "divider_width",
       "label": "t:settings.divider_thickness",
@@ -190,6 +202,13 @@
       "id": "divider_color",
       "label": "t:settings.divider_color",
       "placeholder": "t:settings.default",
+      "visible_if": "{{ section.settings.divider_width > 0 }}"
+    },
+    {
+      "type": "color",
+      "id": "divider_color_dark",
+      "label": "t:settings.dark_divider_color",
+      "placeholder": "t:settings.dark_color_fallback",
       "visible_if": "{{ section.settings.divider_width > 0 }}"
     },
     {

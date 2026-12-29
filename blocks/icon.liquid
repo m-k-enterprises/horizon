@@ -1,11 +1,20 @@
 {% assign block_settings = block.settings %}
 {% assign icon_block_class = 'icon-block__media icon-block-' | append: block.id %}
 
-{% if block_settings.icon_color != blank %}
+{% if block_settings.icon_color != blank or block_settings.icon_color_dark != blank %}
   {% style %}
-    .icon-block-{{ block.id }} {
-      color: {{ block_settings.icon_color }};
-    }
+    {% if block_settings.icon_color != blank %}
+      .icon-block-{{ block.id }} {
+        color: {{ block_settings.icon_color }};
+      }
+    {% endif %}
+    {% if block_settings.icon_color_dark != blank %}
+      @media screen and (prefers-color-scheme: dark) {
+        .icon-block-{{ block.id }} {
+          color: {{ block_settings.icon_color_dark }};
+        }
+      }
+    {% endif %}
   {% endstyle %}
 {% endif %}
 
@@ -324,6 +333,12 @@
       "id": "icon_color",
       "label": "t:settings.color",
       "placeholder": "t:settings.default"
+    },
+    {
+      "type": "color",
+      "id": "icon_color_dark",
+      "label": "t:settings.dark_color",
+      "placeholder": "t:settings.dark_color_fallback"
     }
   ],
   "presets": [

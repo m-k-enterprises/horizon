@@ -66,9 +66,25 @@
     },
     {
       "type": "color",
+      "id": "custom_button_background_dark",
+      "label": "t:settings.dark_background",
+      "placeholder": "t:settings.dark_color_fallback",
+      "alpha": true,
+      "visible_if": "{{ block.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
       "id": "custom_button_text",
       "label": "t:settings.text",
       "default": "{{ settings.color_palette.background }}",
+      "alpha": true,
+      "visible_if": "{{ block.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "custom_button_text_dark",
+      "label": "t:settings.dark_text",
+      "placeholder": "t:settings.dark_color_fallback",
       "alpha": true,
       "visible_if": "{{ block.settings.style_class == 'button-custom' }}"
     },
@@ -82,9 +98,24 @@
     },
     {
       "type": "color",
+      "id": "custom_button_border_dark",
+      "label": "t:settings.dark_borders",
+      "placeholder": "t:settings.dark_color_fallback",
+      "alpha": true,
+      "visible_if": "{{ block.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
       "id": "link_text_color",
       "label": "t:settings.link_text_color",
       "placeholder": "t:settings.default",
+      "visible_if": "{{ block.settings.style_class == 'button-unstyled' }}"
+    },
+    {
+      "type": "color",
+      "id": "link_text_color_dark",
+      "label": "t:settings.dark_link_text_color",
+      "placeholder": "t:settings.dark_color_fallback",
       "visible_if": "{{ block.settings.style_class == 'button-unstyled' }}"
     },
     {

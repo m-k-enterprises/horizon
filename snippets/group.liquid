@@ -19,7 +19,7 @@
     assign skip_contrast = true
   endif
 %}
-{% render 'contrast-override', background_color: background_color, section_id: block_id, skip_contrast: skip_contrast %}
+{% render 'contrast-override', background_color: background_color, dark_background_color: settings.background_color_dark, section_id: block_id, skip_contrast: skip_contrast %}
 
 <div
   class="
@@ -30,7 +30,7 @@
     spacing-style
     size-style
     {{ class }}
-    {% if background_color != blank %} color-custom-{{ block_id }}{% endif %}
+    {% if background_color != blank or settings.background_color_dark != blank %} color-custom-{{ block_id }}{% endif %}
   "
   style="
     {% render 'border-override', settings: settings %}

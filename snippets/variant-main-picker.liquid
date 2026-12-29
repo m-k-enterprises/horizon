@@ -25,16 +25,13 @@
 %}
 
 {% unless product_resource.has_only_default_variant %}
-  {% if has_custom_variant_buttons %}
-    {% render 'variant-button-custom-styles', block_settings: block_settings, block_id: block.id %}
-  {% endif %}
   <variant-picker
     class="variant-picker spacing-style variant-picker--{{ block_settings.alignment }}{% if has_custom_variant_buttons %} variant-picker--custom-{{ block.id }}{% endif %}"
     style="
       {% render 'spacing-style', settings: block_settings %}
-       {% if block_settings.option_label_text_color != blank %}
-        --variant-option-label-color: rgba({{ block_settings.option_label_text_color.rgba }});
-        --variant-option-label-color-subdued: rgba({{ block_settings.option_label_text_color.rgb }} / var(--opacity-subdued-text));
+      {% if block_settings.option_label_text_color != blank or block_settings.option_label_text_color_dark != blank %}
+        --variant-option-label-color: {% render 'color-value', color: block_settings.option_label_text_color, dark_color: block_settings.option_label_text_color_dark, fallback: 'var(--color, var(--color-foreground))' %};
+        --variant-option-label-color-subdued: rgb({% render 'color-value', color: block_settings.option_label_text_color, dark_color: block_settings.option_label_text_color_dark, format: 'rgb', fallback: 'var(--color-rgb, var(--color-foreground-rgb))' %} / var(--opacity-subdued-text));
       {% endif %}
     "
     data-section-id="{{ section.id }}"
@@ -52,6 +49,10 @@
       data-shopify-visual-preview
     {% endif %}
   >
+    {% if has_custom_variant_buttons %}
+      {% # Mobile quick add moves the picker without its siblings. %}
+      {% render 'variant-button-custom-styles', block_settings: block_settings, block_id: block.id %}
+    {% endif %}
     <form class="variant-picker__form">
       {%- for product_option in product_resource.options_with_values -%}
         {%- liquid

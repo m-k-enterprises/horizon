@@ -75,6 +75,14 @@
       "visible_if": "{{ block.settings.toggle_overlay }}"
     },
     {
+      "type": "color",
+      "id": "overlay_color_dark",
+      "label": "t:settings.dark_overlay_color",
+      "placeholder": "t:settings.dark_color_fallback",
+      "alpha": true,
+      "visible_if": "{{ block.settings.toggle_overlay }}"
+    },
+    {
       "type": "select",
       "id": "overlay_style",
       "label": "t:settings.overlay_style",
@@ -155,6 +163,13 @@
       "id": "border_color",
       "label": "t:settings.color",
       "placeholder": "t:settings.default",
+      "visible_if": "{{ block.settings.border != 'none' }}"
+    },
+    {
+      "type": "color",
+      "id": "border_color_dark",
+      "label": "t:settings.dark_color",
+      "placeholder": "t:settings.dark_color_fallback",
       "visible_if": "{{ block.settings.border != 'none' }}"
     },
     {

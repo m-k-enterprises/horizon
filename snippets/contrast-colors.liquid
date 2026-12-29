@@ -1,0 +1,162 @@
+{% doc %}
+  Emits the CSS for a single appearance inside the caller's style tag.
+
+  @param {string} section_id - Scope for the colour rules.
+  @param {color} page_text_color - Inherited text to check against the background.
+  @param {color} [background_color] - Solid or translucent surface.
+  @param {color} [text_color] - Explicit foreground.
+  @param {color} [border_color] - Explicit border.
+  @param {boolean} [skip_contrast] - Keep text over media unchanged.
+  @param {string} [preset] - content or ui.
+{% enddoc %}
+
+{% liquid
+  assign has_background = false
+  if background_color != blank and background_color.alpha != 0
+    assign has_background = true
+  endif
+
+  if has_background and skip_contrast == false
+    # Pick the palette extreme with better contrast based on background brightness.
+    # The actual lightest/darkest values live in CSS vars set by color-palette.liquid.
+    assign bg_brightness = background_color | color_brightness
+    if bg_brightness > 128
+      assign contrast_var = 'var(--palette-darkest)'
+      assign contrast_rgb_var = 'var(--palette-darkest-rgb)'
+    else
+      assign contrast_var = 'var(--palette-lightest)'
+      assign contrast_rgb_var = 'var(--palette-lightest-rgb)'
+    endif
+
+    # --- Effective foreground text color ---
+    # 1. Explicit text_color wins.
+    # 2. Else, use page_text_color if it contrasts (>= 4.5).
+    # 3. Else, fall back to the brightness-based palette extreme (contrast_var).
+    if text_color != blank
+      assign effective_text_color = text_color
+      assign effective_text_color_rgb = text_color.rgb
+    else
+      assign page_text_contrast = background_color | color_contrast: page_text_color
+      if page_text_contrast >= 4.5
+        assign effective_text_color = page_text_color
+        assign effective_text_color_rgb = page_text_color.rgb
+      else
+        assign effective_text_color = contrast_var
+        assign effective_text_color_rgb = contrast_rgb_var
+      endif
+    endif
+
+    # --- Effective border color ---
+    # When no explicit border_color is provided:
+    # - 'ui' preset falls back to the effective text color (preserves legacy
+    #   contrast-override-ui behaviour: border tracks text on UI surfaces).
+    # - Other presets fall back to the brightness-based palette extreme.
+    if border_color != blank
+      assign effective_border_color = border_color
+      assign effective_border_color_rgb = border_color.rgb
+    elsif preset == 'ui'
+      assign effective_border_color = effective_text_color
+      assign effective_border_color_rgb = effective_text_color_rgb
+    else
+      assign effective_border_color = contrast_var
+      assign effective_border_color_rgb = contrast_rgb_var
+    endif
+  endif
+%}
+
+{% if has_background %}
+  .color-custom-{{ section_id }},
+  .color-custom-{{ section_id }} .text-block {
+    /* Background */
+    --color-background: {{ background_color }};
+    --color-background-rgb: {{ background_color.rgb }};
+
+    /* Opacity values adjusted for background brightness */
+    {% render 'brightness-opacities', background: background_color %}
+
+    {% unless skip_contrast %}
+      /* Foreground / text — explicit or smart-contrasted */
+      --color: {{ effective_text_color }};
+      --color-rgb: {{ effective_text_color_rgb }};
+      --color-foreground: {{ effective_text_color }};
+      --color-foreground-rgb: {{ effective_text_color_rgb }};
+      --color-foreground-muted: rgb({{ effective_text_color_rgb }} / var(--opacity-muted-text));
+      --color-foreground-subdued: rgb({{ effective_text_color_rgb }} / var(--opacity-subdued-text));
+      --color-border: {{ effective_border_color }};
+      --color-border-rgb: {{ effective_border_color_rgb }};
+    {% endunless %}
+  }
+
+  {% unless skip_contrast %}
+    .color-custom-{{ section_id }} {
+      /* Form-related tokens stay on .color-custom only — .text-block is a prose
+         container (text/announcement/inline-text/blog-post-description/
+         collection-link/price/sku) and never holds form inputs. */
+      --input-disabled-background-color: rgb({{ effective_text_color_rgb }} / var(--opacity-10));
+      --input-disabled-border-color: rgb({{ effective_text_color_rgb }} / var(--opacity-5));
+      --input-disabled-text-color: rgb({{ effective_text_color_rgb }} / var(--opacity-50));
+      --checkbox-border: 1px solid rgb({{ effective_text_color_rgb }} / var(--opacity-35-55));
+    }
+  {% endunless %}
+
+  .color-custom-{{ section_id }} {
+    color: var(--color, var(--color-foreground));
+    background-color: var(--color-background);
+  }
+{% elsif text_color != blank %}
+  {% liquid
+    if border_color != blank
+      assign effective_no_bg_border = border_color
+      assign effective_no_bg_border_rgb = border_color.rgb
+    else
+      assign effective_no_bg_border = text_color
+      assign effective_no_bg_border_rgb = text_color.rgb
+    endif
+  %}
+  .color-custom-{{ section_id }},
+  .color-custom-{{ section_id }} .text-block {
+    --color: {{ text_color }};
+    --color-rgb: {{ text_color.rgb }};
+    --color-foreground: {{ text_color }};
+    --color-foreground-rgb: {{ text_color.rgb }};
+    --color-foreground-muted: rgb({{ text_color.rgb }} / var(--opacity-muted-text));
+    --color-foreground-subdued: rgb({{ text_color.rgb }} / var(--opacity-subdued-text));
+
+    {% if preset == 'ui' %}
+      --color-border: {{ effective_no_bg_border }};
+      --color-border-rgb: {{ effective_no_bg_border_rgb }};
+    {% endif %}
+
+  }
+
+  .color-custom-{{ section_id }} {
+    /* Form-related tokens stay on .color-custom only. */
+    --input-disabled-background-color: rgb({{ text_color.rgb }} / var(--opacity-10));
+    --input-disabled-border-color: rgb({{ text_color.rgb }} / var(--opacity-5));
+    --input-disabled-text-color: rgb({{ text_color.rgb }} / var(--opacity-50));
+    --checkbox-border: 1px solid rgb({{ text_color.rgb }} / var(--opacity-35-55));
+  }
+
+  {% if preset == 'ui' %}
+    .color-custom-{{ section_id }} {
+      color: {{ text_color }};
+    }
+  {% else %}
+    .color-custom-{{ section_id }} {
+      color: var(--color-foreground);
+    }
+
+    .color-custom-{{ section_id }} .text-block,
+    .color-custom-{{ section_id }} .footer-utilities__text,
+    .color-custom-{{ section_id }} .custom-typography,
+    .color-custom-{{ section_id }} .footer-utilities__icons,
+    .color-custom-{{ section_id }} .social-icons__wrapper {
+      color: var(--color, var(--color-foreground));
+    }
+  {% endif %}
+{% elsif border_color != blank and preset == 'ui' %}
+  .color-custom-{{ section_id }} {
+    --color-border: {{ border_color }};
+    --color-border-rgb: {{ border_color.rgb }};
+  }
+{% endif %}

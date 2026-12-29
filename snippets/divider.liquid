@@ -20,7 +20,9 @@
   class="divider divider-{{ id }} spacing-style"
   style="
     --divider-justify-content: {{ settings.alignment_horizontal | default: 'center' }};
-    {% if settings.divider_color != blank %}--color-border: {{ settings.divider_color }};{% endif %}
+    {% if settings.divider_color != blank or settings.divider_color_dark != blank %}
+      --color-border: {% render 'color-value', color: settings.divider_color, dark_color: settings.divider_color_dark, fallback: 'rgb(var(--color-border-rgb))' %};
+    {% endif %}
     {% render 'spacing-style', settings: settings %}
   "
   {% if attributes %}

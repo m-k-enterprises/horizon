@@ -17,7 +17,7 @@
   {% if block_settings.heading != blank %}
     <div
       class="email-signup__heading {{ block_settings.heading_preset }}"
-      style="{% if block_settings.heading_text_color != blank %}--color: {{ block_settings.heading_text_color }}; --color-rgb: {{ block_settings.heading_text_color.rgb }};{% endif %}"
+      style="{% render 'text-color', color: block_settings.heading_text_color, dark_color: block_settings.heading_text_color_dark %}"
     >
       {{ block_settings.heading | escape }}
     </div>
@@ -467,6 +467,12 @@
       "label": "t:settings.color"
     },
     {
+      "type": "color",
+      "id": "heading_text_color_dark",
+      "label": "t:settings.dark_color",
+      "placeholder": "t:settings.dark_color_fallback"
+    },
+    {
       "type": "select",
       "id": "heading_preset",
       "label": "t:settings.type_preset",
@@ -579,6 +585,13 @@
     },
     {
       "type": "color",
+      "id": "input_background_color_dark",
+      "label": "t:settings.dark_background",
+      "placeholder": "t:settings.dark_color_fallback",
+      "visible_if": "{{ block.settings.input_style == \"custom\" and block.settings.border_style != \"underline\" }}"
+    },
+    {
+      "type": "color",
       "id": "input_text_color",
       "label": "t:settings.text",
       "placeholder": "t:settings.default",
@@ -586,9 +599,23 @@
     },
     {
       "type": "color",
+      "id": "input_text_color_dark",
+      "label": "t:settings.dark_text",
+      "placeholder": "t:settings.dark_color_fallback",
+      "visible_if": "{{ block.settings.input_style == \"custom\" }}"
+    },
+    {
+      "type": "color",
       "id": "input_border_color",
       "label": "t:settings.borders",
       "placeholder": "t:settings.default",
+      "visible_if": "{{ block.settings.input_style == \"custom\" }}"
+    },
+    {
+      "type": "color",
+      "id": "input_border_color_dark",
+      "label": "t:settings.dark_borders",
+      "placeholder": "t:settings.dark_color_fallback",
       "visible_if": "{{ block.settings.input_style == \"custom\" }}"
     },
     {
@@ -677,9 +704,25 @@
     },
     {
       "type": "color",
+      "id": "custom_button_background_dark",
+      "label": "t:settings.dark_background",
+      "placeholder": "t:settings.dark_color_fallback",
+      "alpha": true,
+      "visible_if": "{{ block.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
       "id": "custom_button_text",
       "label": "t:settings.text",
       "default": "{{ settings.color_palette.background }}",
+      "alpha": true,
+      "visible_if": "{{ block.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "custom_button_text_dark",
+      "label": "t:settings.dark_text",
+      "placeholder": "t:settings.dark_color_fallback",
       "alpha": true,
       "visible_if": "{{ block.settings.style_class == 'button-custom' }}"
     },
@@ -693,9 +736,24 @@
     },
     {
       "type": "color",
+      "id": "custom_button_border_dark",
+      "label": "t:settings.dark_borders",
+      "placeholder": "t:settings.dark_color_fallback",
+      "alpha": true,
+      "visible_if": "{{ block.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
       "id": "link_text_color",
       "label": "t:settings.link_text_color",
       "placeholder": "t:settings.default",
+      "visible_if": "{{ block.settings.style_class == 'button-unstyled' }}"
+    },
+    {
+      "type": "color",
+      "id": "link_text_color_dark",
+      "label": "t:settings.dark_link_text_color",
+      "placeholder": "t:settings.dark_color_fallback",
       "visible_if": "{{ block.settings.style_class == 'button-unstyled' }}"
     },
     {

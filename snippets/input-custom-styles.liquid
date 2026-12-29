@@ -1,46 +1,49 @@
 {%- doc -%}
-  Emits --color-input-* declarations for a `style=""` attribute. Blank settings are
-  skipped so the palette cascades.
+  Emits custom input colours for an inline style. Explicit text takes precedence
+  over the usual contrast check against the effective background in each mode.
 
   @param {object} block_settings - Block settings with input_background_color, input_text_color, input_border_color.
 
   @example
   <div style="{% render 'input-custom-styles', block_settings: block.settings %}">
 {%- enddoc -%}
+
 {%- liquid
-  assign background_color = block_settings.input_background_color | default: settings.palette_input_background
-  assign text_color = block_settings.input_text_color
-  assign border = block_settings.input_border_color
-  assign page_text_contrast = background_color | color_contrast: settings.page_text_color
-
-  assign bg_brightness = background_color | color_brightness
-  if bg_brightness > 128
-    assign contrast_var = 'var(--palette-darkest)'
-    assign contrast_var_rgb = 'var(--palette-darkest-rgb)'
+  assign background = block_settings.input_background_color | default: settings.palette_input_background
+  assign dark_background = block_settings.input_background_color_dark | default: block_settings.input_background_color | default: settings.palette_input_background_dark | default: background
+  assign text = block_settings.input_text_color
+  assign dark_text = block_settings.input_text_color_dark | default: text
+  if text == blank
+    capture contrast
+      render 'control-text-contrast', background: background, text: settings.page_text_color
+    endcapture
+    assign colors = contrast | split: '||'
+    assign text = colors[0]
+    assign text_rgb = colors[1]
   else
-    assign contrast_var = 'var(--palette-lightest)'
-    assign contrast_var_rgb = 'var(--palette-lightest-rgb)'
+    assign text_rgb = text.rgb
   endif
 
-  if background_color != blank
-    echo '--color-input-background: [background_color];' | replace: '[background_color]', background_color
+  if dark_text == blank
+    assign inherited_text = settings.page_text_color_dark | default: settings.page_text_color
+  elsif block_settings.input_text_color_dark == blank and dark_background != background and dark_background.alpha == 1 and dark_text == settings.color_palette.foreground
+    assign inherited_text = dark_text
   endif
-
-  if text_color != blank
-    assign effective_text_color = text_color
-    assign effective_text_color_rgb = text_color.rgb
-  elsif page_text_contrast >= 4.5
-    assign effective_text_color = settings.page_text_color
-    assign effective_text_color_rgb = settings.page_text_color.rgb
+  if inherited_text != blank
+    capture contrast
+      render 'control-text-contrast', background: dark_background, text: inherited_text
+    endcapture
+    assign colors = contrast | split: '||'
+    assign dark_text = colors[0]
+    assign dark_text_rgb = colors[1]
   else
-    assign effective_text_color = contrast_var
-    assign effective_text_color_rgb = contrast_var_rgb
-  endif
-
-  echo ' --color-input-text: [text_color];' | replace: '[text_color]', effective_text_color
-  echo ' --color-input-text-rgb: [text_color_rgb];' | replace: '[text_color_rgb]', effective_text_color_rgb
-
-  if border != blank
-    echo ' --color-input-border: [border];' | replace: '[border]', border
+    assign dark_text_rgb = dark_text.rgb
   endif
 -%}
+--color-input-background: {% render 'color-value', color: background, dark_color: dark_background %};
+--color-input-text: {% render 'color-value', color: text, dark_color: dark_text %};
+--color-input-text-rgb: {% render 'color-value', color: text_rgb, dark_color: dark_text_rgb %};
+{%- if block_settings.input_border_color != blank or block_settings.input_border_color_dark != blank %}
+  {% assign border = block_settings.input_border_color | default: settings.palette_input_border %}
+  --color-input-border: {% render 'color-value', color: border, dark_color: block_settings.input_border_color_dark %};
+{% endif -%}

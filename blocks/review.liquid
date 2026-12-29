@@ -13,13 +13,12 @@
   endif
 -%}
 
-{% if block_settings.text_color != blank %}
+{% if block_settings.text_color != blank or block_settings.text_color_dark != blank %}
   {% style %}
     .rating-wrapper-{{ block.id }} {
-      --star-fill-color: {{ block_settings.text_color }};
-      --star-fill-color-rgb: {{ block_settings.text_color.rgb }};
-      --color: {{ block_settings.text_color }};
-      --color-rgb: {{ block_settings.text_color.rgb }};
+      {% render 'text-color', color: block_settings.text_color, dark_color: block_settings.text_color_dark %}
+      --star-fill-color: var(--color);
+      --star-fill-color-rgb: var(--color-rgb);
     }
   {% endstyle %}
 {% endif %}
@@ -205,6 +204,12 @@
       "id": "text_color",
       "label": "t:settings.text_color",
       "placeholder": "t:settings.default"
+    },
+    {
+      "type": "color",
+      "id": "text_color_dark",
+      "label": "t:settings.dark_text",
+      "placeholder": "t:settings.dark_color_fallback"
     },
     {
       "type": "header",

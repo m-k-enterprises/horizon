@@ -13,13 +13,14 @@
 {% render 'product-badges-styles' %}
 
 {% liquid
-  if section.settings.background_color != blank
-    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  if section.settings.background_color != blank or section.settings.background_color_dark != blank
+    assign custom_background = true
+    render 'contrast-override', color_settings: section.settings, section_id: section.id
   endif
 %}
 
 <div
-  class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  class="section-background{% if custom_background %} color-custom-{{ section.id }}{% endif %}"
 ></div>
 
 <div
@@ -27,7 +28,7 @@
     section
     section--{{ section.settings.section_width }}
     section-product-hotspots
-    {% if section.settings.background_color != blank %}color-custom-{{ section.id }}{% endif %}
+    {% if custom_background %}color-custom-{{ section.id }}{% endif %}
     spacing-style
     gap-style
   "
@@ -511,6 +512,14 @@
       "visible_if": "{{ section.settings.toggle_overlay }}"
     },
     {
+      "type": "color",
+      "id": "overlay_color_dark",
+      "label": "t:settings.dark_overlay_color",
+      "placeholder": "t:settings.dark_color_fallback",
+      "alpha": true,
+      "visible_if": "{{ section.settings.toggle_overlay }}"
+    },
+    {
       "type": "select",
       "id": "overlay_style",
       "label": "t:settings.overlay_style",
@@ -601,6 +610,13 @@
     },
     {
       "type": "color",
+      "id": "hotspot_color_dark",
+      "label": "t:settings.dark_hotspot_color",
+      "placeholder": "t:settings.dark_color_fallback",
+      "alpha": true
+    },
+    {
+      "type": "color",
       "id": "bullseye_color",
       "label": "t:settings.bullseye_color",
       "default": "#ffffff",
@@ -608,9 +624,22 @@
     },
     {
       "type": "color",
+      "id": "bullseye_color_dark",
+      "label": "t:settings.dark_bullseye_color",
+      "placeholder": "t:settings.dark_color_fallback",
+      "alpha": true
+    },
+    {
+      "type": "color",
       "id": "background_color",
       "placeholder": "t:settings.default",
       "label": "t:settings.background_color"
+    },
+    {
+      "type": "color",
+      "id": "background_color_dark",
+      "label": "t:settings.dark_background",
+      "placeholder": "t:settings.dark_color_fallback"
     },
     {
       "type": "header",

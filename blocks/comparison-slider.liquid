@@ -24,16 +24,25 @@
     assign ratio = 1
   endif
 
-  render 'contrast-override', background_color: block.settings.slider_bg_color, section_id: block.id
+  if block.settings.text_background
+    assign label_background_dark = block.settings.text_background_color_dark
+  endif
+
+  capture label_colors
+    render 'text-color', color: block.settings.text_color, dark_color: block.settings.text_color_dark, dark_background: label_background_dark, default_text: settings.color_palette.foreground
+  endcapture
+
+  render 'contrast-override', background_color: block.settings.slider_bg_color, dark_background_color: block.settings.slider_bg_color_dark, section_id: block.id
 %}
 
 <comparison-slider-component
-  class="comparison-slider comparison-slider--{{ block.settings.slider_style }} spacing-style size-style border-style {% if block.settings.slider_bg_color != blank %} color-custom-{{ block.id }} {% endif %}"
+  class="comparison-slider comparison-slider--{{ block.settings.slider_style }} spacing-style size-style border-style {% if block.settings.slider_bg_color != blank or block.settings.slider_bg_color_dark != blank %} color-custom-{{ block.id }} {% endif %}"
   style="
-    --ratio: {{ ratio }}; --text-background-color: {{ block.settings.text_background_color }}; --text-corner-radius: {{ block.settings.text_corner_radius }}px;
-    {% if block.settings.slider_bg_color != blank %} --color-background: {{ block.settings.slider_bg_color }};{% endif %}
-    {% if block.settings.slider_handle_color != blank %}
-      --handle-color: {{ block.settings.slider_handle_color }};
+    --ratio: {{ ratio }};
+    --text-background-color: {% render 'color-value', color: block.settings.text_background_color, dark_color: block.settings.text_background_color_dark, fallback: 'transparent' %};
+    --text-corner-radius: {{ block.settings.text_corner_radius }}px;
+    {% if block.settings.slider_handle_color != blank or block.settings.slider_handle_color_dark != blank %}
+      --handle-color: {% render 'color-value', color: block.settings.slider_handle_color, dark_color: block.settings.slider_handle_color_dark, fallback: 'var(--color-foreground)' %};
     {% endif %}
     {% render 'spacing-style', settings: block.settings %}
     {% render 'size-style', settings: block.settings %}
@@ -81,8 +90,8 @@
         {% if block.settings.show_text and block.settings.before_text != blank %}
           <div
             class="comparison-slider__text comparison-slider__text--before{% if block.settings.text_background %} comparison-slider__text--with-bg{% endif %}"
-            {% if block.settings.text_color != blank %}
-              style="--color: {{ block.settings.text_color }}; --color-rgb: {{ block.settings.text_color.rgb }}"
+            {% if label_colors != blank %}
+              style="{{ label_colors }}"
             {% endif %}
           >
             <div class="{{ block.settings.text_preset | default: 'h6' }}">{{ block.settings.before_text }}</div>
@@ -116,8 +125,8 @@
         {% if block.settings.show_text and block.settings.after_text != blank %}
           <div
             class="comparison-slider__text comparison-slider__text--after{% if block.settings.text_background %} comparison-slider__text--with-bg{% endif %}"
-            {% if block.settings.text_color != blank %}
-              style="--color: {{ block.settings.text_color }}; --color-rgb: {{ block.settings.text_color.rgb }}"
+            {% if label_colors != blank %}
+              style="{{ label_colors }}"
             {% endif %}
           >
             <div class="{{ block.settings.text_preset | default: 'h6' }}">{{ block.settings.after_text }}</div>
@@ -557,6 +566,13 @@
       "visible_if": "{{ block.settings.text_background and block.settings.show_text }}"
     },
     {
+      "type": "color",
+      "id": "text_background_color_dark",
+      "label": "t:settings.dark_background",
+      "placeholder": "t:settings.dark_color_fallback",
+      "visible_if": "{{ block.settings.text_background and block.settings.show_text }}"
+    },
+    {
       "type": "range",
       "id": "text_corner_radius",
       "label": "t:settings.corner_radius",
@@ -571,6 +587,13 @@
       "id": "text_color",
       "label": "t:settings.text_color",
       "default": "{{ settings.color_palette.foreground }}",
+      "visible_if": "{{ block.settings.show_text }}"
+    },
+    {
+      "type": "color",
+      "id": "text_color_dark",
+      "label": "t:settings.dark_text",
+      "placeholder": "t:settings.dark_color_fallback",
       "visible_if": "{{ block.settings.show_text }}"
     },
     {
@@ -692,9 +715,21 @@
     },
     {
       "type": "color",
+      "id": "slider_bg_color_dark",
+      "label": "t:settings.dark_slider_color",
+      "placeholder": "t:settings.dark_color_fallback"
+    },
+    {
+      "type": "color",
       "id": "slider_handle_color",
       "label": "t:settings.slider_inner_color",
       "placeholder": "t:settings.default"
+    },
+    {
+      "type": "color",
+      "id": "slider_handle_color_dark",
+      "label": "t:settings.dark_slider_inner_color",
+      "placeholder": "t:settings.dark_color_fallback"
     },
     {
       "type": "select",
@@ -739,6 +774,13 @@
       "id": "border_color",
       "label": "t:settings.color",
       "placeholder": "t:settings.default",
+      "visible_if": "{{ block.settings.border != 'none' }}"
+    },
+    {
+      "type": "color",
+      "id": "border_color_dark",
+      "label": "t:settings.dark_color",
+      "placeholder": "t:settings.dark_color_fallback",
       "visible_if": "{{ block.settings.border != 'none' }}"
     },
     {

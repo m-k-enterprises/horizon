@@ -1,0 +1,39 @@
+{%- doc -%}
+  Outputs the text colour and matching RGB channels for an inline style.
+  A dark-only choice uses the surrounding foreground in light mode.
+
+  @param {color} [color] - The original text colour.
+  @param {color} [dark_color] - Optional text colour for dark mode.
+  @param {color} [default_text] - Palette default when this label has a non-blank text default.
+  @param {color} [background] - Original surface for a label inside a parent that changes colour.
+  @param {color} [dark_background] - Check inherited text against an opaque dark background.
+
+  @example
+  {% render 'text-color', color: block.settings.text_color, dark_color: block.settings.text_color_dark %}
+{%- enddoc -%}
+
+{%- liquid
+  assign dark_rgb = dark_color.rgb
+  if dark_color == blank and dark_background == blank and color == blank and background.alpha == 1
+    assign check_parent = true
+    assign dark_background = background
+  endif
+  if dark_color == blank and dark_background.alpha == 1
+    if color == blank or color == default_text
+      assign page_text = settings.page_text_color_dark | default: settings.page_text_color
+      capture contrast
+        render 'control-text-contrast', background: dark_background, text: page_text
+      endcapture
+      assign colors = contrast | split: '||'
+      assign dark_color = colors[0]
+      assign dark_rgb = colors[1]
+    endif
+  endif
+-%}
+{%- if check_parent -%}
+  --color: var(--horizon-inherit, var(--color-foreground)) var(--horizon-contrast, {{ dark_color }});
+  --color-rgb: var(--horizon-inherit, var(--color-foreground-rgb)) var(--horizon-contrast, {{ dark_rgb }});
+{%- elsif color != blank or dark_color != blank -%}
+  --color: {% render 'color-value', color: color, dark_color: dark_color, fallback: 'var(--color-foreground)' %};
+  --color-rgb: {% render 'color-value', color: color.rgb, dark_color: dark_rgb, fallback: 'var(--color-foreground-rgb)' %};
+{%- endif -%}

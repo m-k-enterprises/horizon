@@ -40,11 +40,20 @@
   endif
 -%}
 
-{% if block_settings.text_color != blank %}
+{% if block_settings.text_color != blank or block_settings.text_color_dark != blank %}
   {% style %}
-    .product-inventory-{{ block.id }} {
-      color: {{ block_settings.text_color }};
-    }
+    {% if block_settings.text_color != blank %}
+      .product-inventory-{{ block.id }} {
+        color: {{ block_settings.text_color }};
+      }
+    {% endif %}
+    {% if block_settings.text_color_dark != blank %}
+      @media screen and (prefers-color-scheme: dark) {
+        .product-inventory-{{ block.id }} {
+          color: {{ block_settings.text_color_dark }};
+        }
+      }
+    {% endif %}
   {% endstyle %}
 {% endif %}
 
@@ -145,6 +154,12 @@
       "id": "text_color",
       "label": "t:settings.text_color",
       "placeholder": "t:settings.default"
+    },
+    {
+      "type": "color",
+      "id": "text_color_dark",
+      "label": "t:settings.dark_text",
+      "placeholder": "t:settings.dark_color_fallback"
     },
     {
       "type": "header",
