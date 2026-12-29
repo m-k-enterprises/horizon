@@ -7,18 +7,19 @@
   @param {object} children - The children of the product card
   @param {object} [block] - The block object
   @param {number} [product_card_gap] - The gap between the product card children (overrides block settings)
+  @param {string} [product_view_context] - The context in which the product card is being rendered. Used for standard events.
 {%- enddoc -%}
 
 {% assign block_settings = block.settings %}
 
-{% style %}
-  {% if request.visual_preview_mode %}
+{% if request.visual_preview_mode %}
+  {% style %}
     product-card[data-product-transition] {
       width: 100%;
       min-width: 250px;
     }
-  {% endif %}
-{% endstyle %}
+  {% endstyle %}
+{% endif %}
 
 {% liquid
   assign has_quick_add = false
@@ -34,7 +35,7 @@
   assign product_card_id = 'product-card-link-' | append: block.id | append: '-' | append: product.id
   assign product_card_gap_value = product_card_gap | default: block_settings.product_card_gap
 
-  # Logic to determine which variant URL to use (matching swatch selection logic)
+  # variant_to_link drives the featured image used by the main-product view transition.
   assign variant_to_link = product.selected_or_first_available_variant
 
   if settings.transition_to_main_product
@@ -49,14 +50,20 @@
   endif
 
   assign onboarding = false
-  if product.id == empty or product == blank
+  if product.id == blank
     assign onboarding = true
+  endif
+
+  if block_settings.background_color != blank
+    render 'contrast-override', background_color: block_settings.background_color, text_color: block_settings.text_color, section_id: block.id
   endif
 %}
 
 <product-card
   class="product-card size-style"
-  style="{% render 'size-style', settings: block_settings %}"
+  {% if block_settings.width != blank or block_settings.height != blank or block_settings.width_mobile != blank %}
+    style="{% render 'size-style', settings: block_settings %}"
+  {% endif %}
   data-product-id="{{ product.id }}"
   id="product-card-{{ block.id }}"
   {% if settings.transition_to_main_product %}
@@ -68,19 +75,20 @@
   {% if onboarding %}
     data-placeholder="true"
   {% endif %}
+  {%- unless onboarding -%}
+    view-event-payload="{{ product | standard_event_data: 'view', context: product_view_context | escape }}"
+  {%- endunless -%}
 >
   <a
     id="{{ product_card_id | md5 }}"
     {% unless onboarding %}
-      href="{{ variant_to_link.url }}"
+      {% # Link to product.url so algorithmic variant relevance and tracking params are maintained. %}
+      href="{{ product.url }}"
     {% endunless %}
     class="product-card__link"
     ref="productCardLink"
-  >
-    <span class="visually-hidden">
-      {{ product.title }}
-    </span>
-  </a>
+    aria-label="{{ product.title | escape }}"
+  ></a>
   <div
     class="
       product-card__content
@@ -90,16 +98,15 @@
       spacing-style
       border-style
       gap-style
-      {% if block_settings.inherit_color_scheme == false %} color-{{ block_settings.color_scheme }}{% endif %}
+      {% if block_settings.background_color != blank %} color-custom-{{ block.id }}{% endif %}
     "
     style="
       {% render 'border-override', settings: block_settings %}
-      {% render 'layout-panel-style', settings: block_settings %}
       {% render 'spacing-style', settings: block_settings %}
       {% render 'gap-style', value: product_card_gap_value, name: 'product-card-gap' %}
-      --quick-add-display: {% if has_quick_add %}flex{% else %}none{% endif %};
-      --quick-add-mobile-display: {% if has_mobile_quick_add %}flex{% else %}none{% endif %};
-      --quick-add-mobile-opacity: {% if has_mobile_quick_add %}1{% else %}0{% endif %};
+      {% # The quick add styles default to flex on desktop and hidden on mobile %}
+      {% unless has_quick_add %}--quick-add-display: none;{% endunless %}
+      {% if has_mobile_quick_add %}--quick-add-mobile-display: flex; --quick-add-mobile-opacity: 1;{% endif %}
       {% if block_settings.padding-inline-start > 0 %}--zoom-out-padding-inline-start: min(var(--padding-xs), {{ block_settings.padding-inline-start | times: 0.7}}px);{% endif %}
       {% if block_settings.padding-inline-end > 0 %}--zoom-out-padding-inline-end: min(var(--padding-xs), {{ block_settings.padding-inline-end | times: 0.7}}px);{% endif %}
       {% if block_settings.padding-block-start > 0 %}--zoom-out-padding-block-start: min(var(--padding-xs), {{ block_settings.padding-block-start | times: 0.7}}px);{% endif %}
@@ -110,14 +117,4 @@
   </div>
 </product-card>
 
-{% stylesheet %}
-  .product-card__placeholder-image svg {
-    height: 100%;
-  }
-
-  @media screen and (max-width: 749px) {
-    .product-card slideshow-arrows .slideshow-control {
-      display: none;
-    }
-  }
-{% endstylesheet %}
+{% render 'product-card-styles' %}

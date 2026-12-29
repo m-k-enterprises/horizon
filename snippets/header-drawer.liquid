@@ -11,6 +11,8 @@
   {% render 'header-drawer', linklist: section.settings.menu, class: 'header-drawer--mobile' %}
 {%- enddoc -%}
 
+{% render 'summary-icon-styles' %}
+
 {% liquid
   assign block_settings = block.settings
   assign max_featured_items = 4
@@ -35,6 +37,10 @@
   if section.index == blank
     assign eager_loading = true
   endif
+
+  if block_settings.background_color != blank or block_settings.text_color != blank
+    render 'contrast-override', background_color: block_settings.background_color, text_color: block_settings.text_color, section_id: block.id
+  endif
 %}
 
 <script
@@ -45,7 +51,7 @@
 
 <header-drawer
   class="header-drawer {{ class }}"
-  style="--menu-image-border-radius: {{ image_border_radius }}px; --resource-card-corner-radius: {{ image_border_radius }}px;"
+  style="--menu-image-border-radius: {{ image_border_radius }}px; --resource-card-corner-radius: {{ image_border_radius }}px;{% if block_settings.drawer_divider_color != blank %} --drawer-divider-color: {{ block_settings.drawer_divider_color }};{% endif %}"
 >
   <details
     id="Details-menu-drawer-container"
@@ -63,24 +69,26 @@
         {{- 'icon-menu.svg' | inline_asset_content -}}
       </span>
       <span class="svg-wrapper header-drawer-icon header-drawer-icon--close">
-        {{- 'icon-close.svg' | inline_asset_content -}}
+        {{- 'icon-close-menu.svg' | inline_asset_content -}}
       </span>
     </summary>
     <div
       ref="menuDrawer"
       class="
         menu-drawer
-        color-{{ block_settings.color_scheme }}
+        {% if block_settings.background_color != blank or block_settings.text_color != blank %}
+          color-custom-{{ block.id }}
+        {% endif %}
       "
     >
       <button
-        class="button close-button menu-drawer__close-button"
+        class="button close-button menu-drawer__close-button focus-inset"
         type="button"
         aria-label="{{ 'actions.close' | t }}"
         on:click="/close"
       >
         <span class="svg-wrapper header-drawer-icon header-drawer-icon--close">
-          {{- 'icon-close.svg' | inline_asset_content -}}
+          {{- 'icon-close-menu.svg' | inline_asset_content -}}
         </span>
       </button>
       <nav
@@ -112,19 +120,19 @@
                     Accordion for links with children, in menus with fewer than 3 levels of links
                   {%- endcomment -%}
                   {% liquid
-                    assign accordion_state = ''
+                    assign should_open_first = false
                     if first_accordion_open == false and block_settings.drawer_accordion_expand_first
                       assign first_accordion_open = true
-                      assign accordion_state = 'open-by-default-on-mobile'
+                      assign should_open_first = true
                     endif
                   %}
-                  <accordion-custom {{ accordion_state }}>
+                  {% capture accordion_children %}
                     <details
                       id="Details-menu-drawer-{{ link.handle }}"
                     >
                       <summary
                         id="HeaderDrawer-{{ link.handle }}"
-                        class="menu-drawer__menu-item menu-drawer__menu-item--mainlist menu-drawer__animated-element focus-inset"
+                        class="menu-drawer__menu-item menu-drawer__menu-item--mainlist menu-drawer__animated-element"
                       >
                         <span class="menu-drawer__menu-item-text wrap-text">{{ link.title | escape }}</span>
                         <span class="svg-wrapper icon-plus">
@@ -155,7 +163,7 @@
                             <a
                               id="HeaderDrawer-{{ link.handle }}-{{ childlink.handle }}"
                               href="{{ childlink.url }}"
-                              class="menu-drawer__menu-item menu-drawer__menu-item--child focus-inset{% if childlink.current %} menu-drawer__menu-item--active{% endif %}"
+                              class="menu-drawer__menu-item menu-drawer__menu-item--child{% if childlink.current %} menu-drawer__menu-item--active{% endif %}"
                               {% if childlink.current %}
                                 aria-current="page"
                               {% endif %}
@@ -173,7 +181,11 @@
                         {%- endfor -%}
                       </ul>
                     </details>
-                  </accordion-custom>
+                  {% endcapture %}
+                  {% render 'accordion-custom-component',
+                    children: accordion_children,
+                    open_by_default_on_mobile: should_open_first
+                  %}
                 {% elsif block_settings.drawer_accordion == false and link.links != blank %}
                   {%- comment -%}
                     Flat menus for links with children, in menus with fewer than 3 levels of links
@@ -181,7 +193,7 @@
                   <a
                     id="HeaderDrawer-{{ link.handle }}"
                     href="{{ link.url }}"
-                    class="menu-drawer__menu-item menu-drawer__menu-item--mainlist menu-drawer__animated-element focus-inset"
+                    class="menu-drawer__menu-item menu-drawer__menu-item--mainlist menu-drawer__animated-element"
                     {% if link.current %}
                       aria-current="page"
                     {% endif %}
@@ -211,7 +223,7 @@
                       >
                         <a
                           href="{{ childlink.url }}"
-                          class="menu-drawer__menu-item menu-drawer__menu-item--child menu-drawer__animated-element focus-inset{% if childlink.current %} menu-drawer__menu-item--active{% endif %}"
+                          class="menu-drawer__menu-item menu-drawer__menu-item--child menu-drawer__animated-element{% if childlink.current %} menu-drawer__menu-item--active{% endif %}"
                           {% if childlink.current %}
                             aria-current="page"
                           {% endif %}
@@ -235,7 +247,7 @@
                   <a
                     id="HeaderDrawer-{{ link.handle }}"
                     href="{{ link.url }}"
-                    class="menu-drawer__menu-item menu-drawer__menu-item--mainlist menu-drawer__animated-element focus-inset"
+                    class="menu-drawer__menu-item menu-drawer__menu-item--mainlist menu-drawer__animated-element"
                     {% if link.current %}
                       aria-current="page"
                     {% endif %}
@@ -266,7 +278,7 @@
                   >
                     <summary
                       id="HeaderDrawer-{{ link.handle }}"
-                      class="menu-drawer__menu-item menu-drawer__menu-item--mainlist menu-drawer__animated-element focus-inset{% if link.child_active %} menu-drawer__menu-item--active{% endif %}"
+                      class="menu-drawer__menu-item menu-drawer__menu-item--mainlist menu-drawer__animated-element{% if link.child_active %} menu-drawer__menu-item--active{% endif %}"
                       on:click="header-drawer/open/submenu"
                     >
                       <span class="menu-drawer__menu-item-text wrap-text">{{ link.title | escape }}</span>
@@ -281,26 +293,33 @@
                       style="--menu-drawer-animation-index: {{ animation_index }};"
                     >
                       <div class="menu-drawer__inner-submenu">
-                        <div class="menu-drawer__nav-buttons">
+                        <div class="menu-drawer__nav-buttons menu-drawer__nav-buttons--with-title">
                           <button
                             class="button menu-drawer__back-button focus-inset"
-                            aria-expanded="true"
                             on:click="header-drawer/back"
-                            aria-label="{{ 'actions.back' | t }}"
+                            aria-label="{{ 'actions.back_to_main_menu' | t }}"
                           >
                             <span class="svg-wrapper icon-caret icon-caret--backward">
                               {{- 'icon-caret.svg' | inline_asset_content -}}
                             </span>
-                            <span class="menu-drawer__menu-item-text wrap-text">{{ link.title | escape }}</span>
                           </button>
+                          <a
+                            href="{{ link.url }}"
+                            class="menu-drawer__title focus-inset"
+                            {% if link.current %}
+                              aria-current="page"
+                            {% endif %}
+                          >
+                            <span class="menu-drawer__menu-item-text wrap-text">{{ link.title | escape }}</span>
+                          </a>
                           <button
-                            class="button button-unstyled close-button menu-drawer__close-button"
+                            class="button button-unstyled close-button menu-drawer__close-button focus-inset"
                             type="button"
                             aria-label="{{ 'actions.close' | t }}"
                             on:click="header-drawer/close"
                           >
                             <span class="svg-wrapper header-drawer-icon header-drawer-icon--close">
-                              {{- 'icon-close.svg' | inline_asset_content -}}
+                              {{- 'icon-close-menu.svg' | inline_asset_content -}}
                             </span>
                           </button>
                         </div>
@@ -339,7 +358,7 @@
                                 <a
                                   id="HeaderDrawer-{{ link.handle }}-{{ childlink.handle }}"
                                   href="{{ childlink.url }}"
-                                  class="menu-drawer__menu-item menu-drawer__menu-item--parent focus-inset{% if childlink.current %} menu-drawer__menu-item--active{% endif %}"
+                                  class="menu-drawer__menu-item menu-drawer__menu-item--parent{% if childlink.current %} menu-drawer__menu-item--active{% endif %}"
                                   {% if childlink.current %}
                                     aria-current="page"
                                   {% endif %}
@@ -357,23 +376,23 @@
                                 </a>
                               {%- else -%}
                                 {% liquid
-                                  assign accordion_state = ''
+                                  assign should_open_first_nested = false
                                   if first_accordion_open == false and block_settings.drawer_accordion and block_settings.drawer_accordion_expand_first
                                     assign first_accordion_open = true
-                                    assign accordion_state = 'open-by-default-on-mobile'
+                                    assign should_open_first_nested = true
                                   endif
                                 %}
                                 {% if block_settings.drawer_accordion %}
                                   {%- comment -%}
                                     Accordion for links with children, in menus with 3 levels of links
                                   {%- endcomment -%}
-                                  <accordion-custom {{ accordion_state }}>
+                                  {% capture accordion_children_nested %}
                                     <details
                                       id="Details-menu-drawer-{{ link.handle }}-{{ childlink.handle }}"
                                     >
                                       <summary
                                         id="HeaderDrawer-{{ link.handle }}-{{ childlink.handle }}"
-                                        class="menu-drawer__menu-item menu-drawer__menu-item--parent focus-inset"
+                                        class="menu-drawer__menu-item menu-drawer__menu-item--parent"
                                       >
                                         <span class="menu-drawer__menu-item-text wrap-text">
                                           {{- childlink.title | escape -}}
@@ -406,7 +425,7 @@
                                             <a
                                               id="HeaderDrawer-{{ link.handle }}-{{ childlink.handle }}-{{ grandchildlink.handle }}"
                                               href="{{ grandchildlink.url }}"
-                                              class="menu-drawer__menu-item menu-drawer__menu-item--child focus-inset{% if grandchildlink.current %} menu-drawer__menu-item--active{% endif %}"
+                                              class="menu-drawer__menu-item menu-drawer__menu-item--child{% if grandchildlink.current %} menu-drawer__menu-item--active{% endif %}"
                                               {% if grandchildlink.current %}
                                                 aria-current="page"
                                               {% endif %}
@@ -426,7 +445,11 @@
                                         {%- endfor -%}
                                       </ul>
                                     </details>
-                                  </accordion-custom>
+                                  {% endcapture %}
+                                  {% render 'accordion-custom-component',
+                                    children: accordion_children_nested,
+                                    open_by_default_on_mobile: should_open_first_nested
+                                  %}
                                 {% else %}
                                   {%- comment -%}
                                     Flat menus for links with children, in menus with 3 levels of links
@@ -434,7 +457,7 @@
                                   <a
                                     id="HeaderDrawer-{{ link.handle }}-{{ childlink.handle }}"
                                     href="{{ childlink.url }}"
-                                    class="menu-drawer__menu-item menu-drawer__menu-item--parent focus-inset{% if childlink.current %} menu-drawer__menu-item--active{% endif %}"
+                                    class="menu-drawer__menu-item menu-drawer__menu-item--parent{% if childlink.current %} menu-drawer__menu-item--active{% endif %}"
                                     {% if childlink.current %}
                                       aria-current="page"
                                     {% endif %}
@@ -467,7 +490,7 @@
                                         <a
                                           id="HeaderDrawer-{{ link.handle }}-{{ childlink.handle }}-{{ grandchildlink.handle }}"
                                           href="{{ grandchildlink.url }}"
-                                          class="menu-drawer__menu-item menu-drawer__menu-item--child focus-inset{% if grandchildlink.current %} menu-drawer__menu-item--active{% endif %}"
+                                          class="menu-drawer__menu-item menu-drawer__menu-item--child{% if grandchildlink.current %} menu-drawer__menu-item--active{% endif %}"
                                           {% if grandchildlink.current %}
                                             aria-current="page"
                                           {% endif %}
@@ -533,7 +556,8 @@
                                         resource: product,
                                         resource_type: 'product',
                                         image_aspect_ratio: ratio,
-                                        image_sizes: 'auto, 400px'
+                                        image_sizes: 'auto, 400px',
+                                        product_view_context: 'dialog'
                                       %}
                                     </li>
                                   {%- endfor -%}
@@ -552,7 +576,7 @@
                   <a
                     id="HeaderDrawer-{{ link.handle }}"
                     href="{{ link.url }}"
-                    class="menu-drawer__menu-item menu-drawer__menu-item--mainlist menu-drawer__animated-element focus-inset"
+                    class="menu-drawer__menu-item menu-drawer__menu-item--mainlist menu-drawer__animated-element"
                     {% if link.current %}
                       aria-current="page"
                     {% endif %}
@@ -582,7 +606,7 @@
         %}
         {% if data_header_drawer_type == 'mobile-drawer' and show_country or show_language %}
           {% liquid
-            assign background_brightness = block.settings.color_scheme.settings.background | color_brightness
+            assign background_brightness = block_settings.background_color | color_brightness
             if background_brightness < 64
               assign flag_shadow_size = 4
             else
@@ -594,7 +618,7 @@
             assign form_style = localization_font | append: color_shadow
           %}
           {% if show_language and show_country == false %}
-            <div class="menu-drawer__localization color-{{ settings.popover_color_scheme }}">
+            <div class="menu-drawer__localization color-custom-popover">
               {% render 'localization-form',
                 show_country: show_country,
                 show_language: show_language,
@@ -612,14 +636,14 @@
               >
                 <summary
                   id="HeaderDrawer-localization"
-                  class="drawer-localization__button h3 link focus-inset"
+                  class="drawer-localization__button h3 focus-inset"
                   aria-expanded="false"
                   on:click="header-drawer/open/submenu"
                   style="{{ form_style }}"
                 >
                   <div class="drawer-localization__button--label h6">
                     {%- if show_country -%}
-                      <div class="mobile-localization mobile-localization--country link">
+                      <div class="mobile-localization mobile-localization--country">
                         {%- if section.settings.country_selector_style == true -%}
                           <span
                             class="icon-flag"
@@ -641,7 +665,7 @@
                     {%- endif -%}
 
                     {%- if show_language -%}
-                      <div class="mobile-localization mobile-localization--country link">
+                      <div class="mobile-localization mobile-localization--country">
                         <span>
                           {{ localization.language.iso_code | upcase }}
                         </span>
@@ -654,31 +678,32 @@
                 </summary>
 
                 <div
-                  class="menu-drawer__submenu has-submenu color-{{ settings.drawer_color_scheme }}"
-                  style=""
+                  class="menu-drawer__submenu has-submenu color-custom-drawer"
                 >
                   <div
-                    class="menu-drawer__nav-buttons"
+                    class="menu-drawer__nav-buttons menu-drawer__nav-buttons--with-title"
                     ref="navButtons"
                   >
                     <button
-                      class="button menu-drawer__back-button link focus-inset"
-                      aria-expanded="true"
+                      class="button menu-drawer__back-button focus-inset"
                       on:click="header-drawer/back"
+                      aria-label="{{ 'actions.back_to_main_menu' | t }}"
                     >
                       <span class="svg-wrapper icon-caret icon-caret--backward">
                         {{- 'icon-caret.svg' | inline_asset_content -}}
                       </span>
-                      {{ 'content.localization_region_and_language' | t }}
                     </button>
+                    <span class="menu-drawer__title">
+                      {{- 'content.localization_region_and_language' | t -}}
+                    </span>
                     <button
-                      class="button close-button menu-drawer__close-button"
+                      class="button close-button menu-drawer__close-button focus-inset"
                       type="button"
                       aria-label="{{ 'actions.close' | t }}"
                       on:click="header-drawer/close"
                     >
                       <span class="svg-wrapper header-drawer-icon header-drawer-icon--close">
-                        {{- 'icon-close.svg' | inline_asset_content -}}
+                        {{- 'icon-close-menu.svg' | inline_asset_content -}}
                       </span>
                     </button>
                   </div>
@@ -741,7 +766,8 @@
                       resource: product,
                       resource_type: 'product',
                       image_aspect_ratio: ratio,
-                      image_sizes: 'auto, 400px'
+                      image_sizes: 'auto, 400px',
+                      product_view_context: 'dialog'
                     %}
                   </li>
                 {%- endfor -%}
@@ -759,6 +785,23 @@
 </header-drawer>
 
 {% stylesheet %}
+  .icon-caret--forward svg {
+    transform: rotate(-90deg);
+  }
+
+  .icon-caret--backward svg {
+    transform: rotate(90deg);
+  }
+
+  /* Forward/backward carets follow reading direction */
+  [dir='rtl'] .icon-caret--forward svg {
+    transform: rotate(90deg);
+  }
+
+  [dir='rtl'] .icon-caret--backward svg {
+    transform: rotate(-90deg);
+  }
+
   .header__icon--menu {
     position: initial;
   }
@@ -847,19 +890,30 @@
     width: var(--drawer-width);
     max-width: var(--drawer-max-width);
     z-index: var(--layer-menu-drawer);
-    left: 0;
+    inset-inline-start: 0;
     top: 0;
-    padding: 0;
+
+    /* Inline-start-anchored drawer spans the full physical viewport (viewport-fit=cover); keep its
+       content clear of the status bar, side notch, and home indicator. Subtract the
+       designed menu gutter so link text aligns with the page, not inset twice. */
+    padding-block: var(--safe-area-inset-top) var(--safe-area-inset-bottom);
+    padding-inline: max(0px, calc(var(--safe-area-inset-left) - var(--drawer-padding))) 0;
     background-color: var(--color-background);
     overflow: auto;
     display: flex;
-    border-right: var(--style-border-drawer);
-    box-shadow: var(--shadow-drawer);
+    border-inline-end: var(--style-border-drawer);
     flex-direction: column;
 
     @media screen and (min-width: 750px) {
       width: 25rem;
     }
+  }
+
+  /* The drawer enters from the inline-start edge: the slide transforms and the
+     physical safe-area notch flip in RTL */
+  [dir='rtl'] .menu-drawer {
+    transform: translateX(100%);
+    padding-inline-start: max(0px, calc(var(--safe-area-inset-right) - var(--drawer-padding)));
   }
 
   /* When opening a submenu we don't want the first-level menu to be scrollable, so we reset the overflow  */
@@ -870,11 +924,11 @@
   .menu-drawer__backdrop {
     position: fixed;
     top: 0;
-    left: 0;
+    inset-inline-start: 0;
     width: 100vw;
     height: 100dvh;
     backdrop-filter: brightness(0.75);
-    z-index: var(--layer-heightened);
+    z-index: var(--layer-overlay);
     opacity: 0;
     transition: opacity var(--drawer-animation-speed) ease;
 
@@ -885,7 +939,9 @@
 
   .menu-drawer,
   details[open] > .menu-drawer__submenu {
-    transition: transform var(--drawer-animation-speed) ease, visibility var(--drawer-animation-speed) ease,
+    transition:
+      transform var(--drawer-animation-speed) ease,
+      visibility var(--drawer-animation-speed) ease,
       opacity var(--drawer-animation-speed) ease;
   }
 
@@ -928,6 +984,23 @@
     align-items: center;
   }
 
+  /* Submenu header with a centered, clickable title flanked by the back and
+     close controls. */
+  .menu-drawer__nav-buttons--with-title {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
+
+  .menu-drawer__title {
+    justify-self: center;
+    min-width: 0;
+    padding: var(--padding-md) var(--padding-sm);
+    color: var(--color-foreground);
+    text-align: center;
+    text-decoration: none;
+    line-height: 1.2;
+  }
+
   .menu-drawer__menu {
     --menu-drawer-inline-padding: calc(var(--padding-sm) + 7px);
 
@@ -938,10 +1011,12 @@
   }
 
   .menu-drawer__menu--grid {
+    --menu-drawer-grid-gap: var(--padding-sm);
+
     display: grid;
     width: 100%;
     grid-template-columns: 1fr 1fr;
-    gap: var(--padding-sm);
+    gap: var(--menu-drawer-grid-gap);
     padding-inline-end: var(--menu-drawer-inline-padding);
     padding-block-start: var(--padding-xs);
   }
@@ -960,7 +1035,7 @@
   }
 
   .menu-drawer__list-item--divider {
-    border-block-end: 1px solid var(--color-border);
+    border-block-end: 1px solid var(--drawer-divider-color, var(--color-border));
   }
 
   .menu-drawer__list-item--deep:not(.menu-drawer__list-item--divider) .menu-drawer__menu {
@@ -972,7 +1047,7 @@
   }
 
   .menu-drawer__menu-container--divider {
-    border-block-end: 1px solid var(--color-border);
+    border-block-end: 1px solid var(--drawer-divider-color, var(--color-border));
   }
 
   .menu-drawer__menu > .menu-drawer__list-item {
@@ -1013,6 +1088,10 @@
     animation: menu-drawer-nav-open var(--drawer-animation-speed) ease-in-out;
     animation-delay: calc(var(--drawer-animation-speed) + (var(--menu-drawer-animation-index) - 1) * 0.1s);
     animation-fill-mode: backwards;
+  }
+
+  [dir='rtl'] .menu-drawer-container[open] .menu-drawer__animated-element {
+    animation-name: menu-drawer-nav-open-rtl;
   }
 
   .menu-drawer__menu accordion-custom .details-content--no-animation {
@@ -1125,37 +1204,48 @@
     object-fit: cover;
   }
 
-  /* Fix alignment for collection image mode links without images in drawer */
-
-  /* Target menu items in grids that have images */
+  /* In a collection image grid, a link without an image (a page, a search or a blog link)
+     falls back to a text link with no empty image box. It keeps the minimum touch target, with
+     its text at the bottom */
   .menu-drawer__menu--grid:has(.menu-drawer__link-image) .menu-drawer__menu-item:not(:has(> .menu-drawer__link-image)) {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    justify-content: flex-start;
+    justify-content: flex-end;
     row-gap: var(--padding-3xs);
-    padding: 0;
+    min-height: var(--minimum-touch-target);
+    padding-block: var(--menu-drawer-grid-gap) 0;
+    padding-inline: 0;
   }
 
+  /* A text link row spans the whole grid and is as high as its link */
+  .menu-drawer__menu--grid:has(.menu-drawer__link-image) > .menu-drawer__list-item:not(:has(.menu-drawer__link-image)) {
+    grid-column: 1 / -1;
+    min-height: auto;
+  }
+
+  /* A text link row after another row moves up over the grid gap, which the link's top padding
+     replaces. Then the space above each text link is the same, below an image label or another
+     text link, and the touch targets do not overlap */
   .menu-drawer__menu--grid:has(.menu-drawer__link-image)
-    .menu-drawer__menu-item:not(:has(> .menu-drawer__link-image))::before {
-    content: '';
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    background-color: var(--color-foreground-muted);
-    opacity: 0.1;
-    border-radius: var(--menu-image-border-radius);
+    > .menu-drawer__list-item:not(:has(.menu-drawer__link-image), :first-child) {
+    margin-block-start: calc(-1 * var(--menu-drawer-grid-gap));
   }
 
   .menu-drawer__close-button {
     position: relative;
-    right: auto;
+    inset-inline-end: auto;
     top: auto;
     width: fit-content;
     height: fit-content;
     color: inherit;
     padding: var(--padding-lg);
+  }
+
+  /* Match the specificity of the base [dir='rtl'] .close-button safe-area rule so
+     the relatively positioned drawer button keeps inset-inline-end: auto in RTL */
+  [dir='rtl'] .menu-drawer__close-button {
+    inset-inline-end: auto;
   }
 
   .menu-drawer__back-button {
@@ -1166,12 +1256,37 @@
     align-items: center;
     color: var(--color-foreground);
     background-color: transparent;
-    text-align: left;
+    text-align: start;
     text-decoration: none;
     white-space: nowrap;
     overflow-x: hidden;
     line-height: 1.2;
     box-shadow: none;
+  }
+
+  /* Match the menu links' focus style: a rectangular outline in the current color.
+     These buttons sit flush against the drawer edges, so inset the outline to keep
+     it from being clipped. */
+  .menu-drawer__close-button.menu-drawer__close-button,
+  .menu-drawer__back-button.menu-drawer__back-button {
+    border-radius: 0;
+    outline-offset: calc(var(--padding-2xs) * -1);
+  }
+
+  /* Safari < 16.4 draws the close focus ring via a pseudo-element; keep it
+     rectangular there too. */
+  .menu-drawer__close-button:focus-visible::after {
+    border-radius: 0;
+  }
+
+  .menu-drawer__nav-buttons--with-title .menu-drawer__back-button {
+    width: fit-content;
+    padding: var(--padding-lg);
+    justify-self: start;
+  }
+
+  .menu-drawer__nav-buttons--with-title .menu-drawer__close-button {
+    justify-self: end;
   }
 
   .menu-drawer__menu-item-text {
@@ -1185,7 +1300,7 @@
     padding-inline-start: 0;
 
     .localization-form__select {
-      text-align: left;
+      text-align: start;
     }
   }
 
@@ -1212,7 +1327,12 @@
     width: 100%;
     top: 0;
     height: 100dvh;
-    left: 0;
+    inset-inline-start: 0;
+
+    /* Submenus are absolutely positioned so they bypass the drawer's safe-area padding;
+       apply the same insets directly */
+    padding-block: var(--safe-area-inset-top) var(--safe-area-inset-bottom);
+    padding-inline: max(0px, calc(var(--safe-area-inset-left) - var(--drawer-padding))) 0;
     background-color: var(--color-background);
     z-index: var(--layer-flat);
     transform: translateX(-5%);
@@ -1221,8 +1341,13 @@
     opacity: 0;
   }
 
+  [dir='rtl'] .menu-drawer__submenu {
+    transform: translateX(5%);
+    padding-inline-start: max(0px, calc(var(--safe-area-inset-right) - var(--drawer-padding)));
+  }
+
   .menu-drawer__back-button > .svg-wrapper {
-    margin-right: var(--padding-md);
+    margin-inline-end: var(--padding-md);
     width: var(--icon-size-xs);
     height: var(--icon-size-xs);
   }
@@ -1233,7 +1358,6 @@
     padding: 0;
     margin-block: auto var(--padding-sm);
     margin-inline-start: var(--padding-xl);
-    background-color: rgb(var(--color-foreground) 0.03);
   }
 
   .menu-drawer__account {
@@ -1254,8 +1378,8 @@
   .menu-drawer__account shop-user-avatar {
     --shop-avatar-size: 2.4rem;
 
-    margin-right: 0.55rem;
-    margin-left: -0.45rem;
+    margin-inline-end: 0.55rem;
+    margin-inline-start: -0.45rem;
   }
 
   .menu-drawer__link-image,
@@ -1270,6 +1394,20 @@
       visibility: hidden;
       opacity: 0;
       transform: translateX(-0.5rem);
+    }
+
+    100% {
+      visibility: visible;
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes menu-drawer-nav-open-rtl {
+    0% {
+      visibility: hidden;
+      opacity: 0;
+      transform: translateX(0.5rem);
     }
 
     100% {
@@ -1332,7 +1470,8 @@
     width: fit-content;
     height: fit-content;
     margin: 0;
-    padding: var(--padding-xl) var(--padding-xl) var(--padding-xl) var(--padding-xs);
+    padding-block: var(--padding-xl);
+    padding-inline: var(--padding-xs) var(--padding-xl);
   }
 
   .menu-drawer__localization:not(drawer-localization-component) .language-selector {
@@ -1399,6 +1538,11 @@
 
   .drawer-localization .language-selector .svg-wrapper.icon-caret {
     transform: translateY(-50%) rotate(0deg);
+    inset-inline-end: 20px;
+  }
+
+  [dir='rtl'] .drawer-localization .language-selector .svg-wrapper.icon-caret {
+    right: auto; /* stylelint-disable-line csstools/use-logical -- clearing an un-converted physical right in RTL */
   }
 
   .drawer-localization .language-selector .svg-wrapper.icon-caret svg {
