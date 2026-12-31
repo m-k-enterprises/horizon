@@ -1,0 +1,109 @@
+{%- doc -%}
+  Resolves the header underlays and cart badge for a single device appearance.
+
+  @param {object} header - Header section
+  @param {string} [transparent_setting] - Text colour setting for the current transparent header
+  @param {boolean} [dark] - Use the merchant's dark alternatives where supplied
+
+  @example
+  {% render 'header-colors', header: section, transparent_setting: 'text_color_transparent_home', dark: true %}
+{%- enddoc -%}
+
+{% liquid
+  assign colors = header.settings
+  assign top_background = colors.background_color_top
+  assign bottom_background = colors.background_color_bottom
+  assign top_text = colors.text_color_top
+  assign page_background = settings.page_background_color
+  assign bubble_background = colors.bubble_background_color
+  assign bubble_text = colors.bubble_text_color
+  if transparent_setting
+    assign transparent_text = colors[transparent_setting] | default: settings.page_text_color
+  endif
+
+  if dark
+    assign top_background = colors.background_color_top_dark | default: top_background
+    assign bottom_background = colors.background_color_bottom_dark | default: bottom_background
+    assign top_text = colors.text_color_top_dark | default: top_text
+    assign page_background = settings.page_background_color_dark | default: page_background
+    assign bubble_background = colors.bubble_background_color_dark | default: bubble_background
+    assign bubble_text = colors.bubble_text_color_dark | default: bubble_text
+    if transparent_setting
+      assign dark_setting = transparent_setting | append: '_dark'
+      assign transparent_text = colors[dark_setting] | default: transparent_text
+    endif
+  endif
+
+  # Default badges mirror the top row. A custom badge can override either half of the pair.
+  if colors.bubble_style == 'custom'
+    assign bubble_background = bubble_background | default: top_text | default: 'var(--cart-bubble-background-fallback)'
+    if dark and colors.bubble_background_color_dark.alpha == 1 and bubble_text == blank
+      assign inherited_text = top_background | default: page_background
+      capture contrast
+        render 'control-text-contrast', background: bubble_background, text: inherited_text
+      endcapture
+      assign bubble_text = contrast | split: '||' | first
+    endif
+    assign bubble_text = bubble_text | default: top_background | default: 'var(--cart-bubble-text-fallback)'
+  elsif top_background != blank or top_text != blank
+    assign bubble_background = top_text
+    assign bubble_text = top_background
+    if top_text == blank
+      assign brightness = top_background | color_brightness
+      if brightness > 128
+        assign bubble_background = 'var(--palette-darkest)'
+      else
+        assign bubble_background = 'var(--palette-lightest)'
+      endif
+    elsif top_background == blank
+      assign brightness = top_text | color_brightness
+      if brightness > 128
+        assign bubble_text = 'var(--palette-darkest)'
+      else
+        assign bubble_text = 'var(--palette-lightest)'
+      endif
+    endif
+  else
+    assign bubble_background = 'var(--cart-bubble-background-fallback)'
+    assign bubble_text = 'var(--cart-bubble-text-fallback)'
+  endif
+%}
+
+.header-{{ header.id }} {
+  {% if top_background == bottom_background and colors.divider_width == 0 %}
+    --header-row-spacing: 0px;
+  {% endif %}
+  --color-background-top-row: rgba({{ top_background.rgba | default: page_background.rgba }});
+  --color-background-bottom-row: rgba({{ bottom_background.rgba | default: page_background.rgba }});
+  --cart-bubble-background: {{ bubble_background }};
+  --cart-bubble-text: {{ bubble_text }};
+  {% if transparent_text != blank %}
+    {% assign transparent_brightness = transparent_text | color_brightness %}
+    --color-transparent-text: {{ transparent_text }};
+    --color-transparent-text-rgb: {{ transparent_text.rgb }};
+    --color-transparent-text-contrast: var(--palette-{% if transparent_brightness > 128 %}darkest{% else %}lightest{% endif %});
+  {% endif %}
+}
+
+{% comment %}A translucent row needs an opaque backing when the shopper opens the menu.{% endcomment %}
+{% assign rows = 'top,bottom' | split: ',' %}
+{% for row in rows %}
+  {% assign background = top_background %}
+  {% if row == 'bottom' %}
+    {% assign background = bottom_background %}
+  {% endif %}
+  {% if background != blank and background.alpha != 1 %}
+    .header-{{ header.id }}:is(:hover, :focus-within) .header__row--{{ row }} {
+      --color-foreground: inherit;
+      --color-foreground-rgb: inherit;
+      --color-border: inherit;
+      --color-border-rgb: inherit;
+      --color-primary-button-background: inherit;
+      --color-primary-button-text: inherit;
+    }
+
+    .header-{{ header.id }}:is(:hover, :focus-within) .header__underlay {
+      --color-background-{{ row }}-row: var(--color-background);
+    }
+  {% endif %}
+{% endfor %}

@@ -38,6 +38,13 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     >
+    {%- if settings.page_background_color_dark != blank -%}
+      <meta
+        name="theme-color"
+        media="(prefers-color-scheme: dark)"
+        content="{{ settings.page_background_color_dark }}"
+      >
+    {%- endif -%}
     <meta
       name="theme-color"
       content="{{ settings.color_palette.background }}"
@@ -120,11 +127,28 @@
     </header>
 
     <main class="gift-card__main">
-      <div class="gift-card__image-wrapper">
-        {%- if settings.logo != blank -%}
-          {%- assign logo_alt = settings.logo.alt | default: shop.name | escape -%}
-          {{ settings.logo | image_url: width: 324 | image_tag: class: 'gift-card__image', alt: logo_alt }}
-        {%- else %}
+      {%- if settings.logo != blank or settings.logo_dark != blank -%}
+        <picture
+          class="gift-card__image-wrapper"
+          {% if settings.logo == blank %}
+            style="display: var(--horizon-light, none) var(--horizon-dark, flex);"
+          {% endif %}
+        >
+          {% if settings.logo != blank %}
+            {% render 'logo-dark-source', image: settings.logo_dark, width: 324 %}
+          {% endif %}
+          {%- assign logo = settings.logo | default: settings.logo_dark -%}
+          {%- assign logo_alt = logo.alt | default: shop.name | escape -%}
+          {{ logo | image_url: width: 324 | image_tag: class: 'gift-card__image', alt: logo_alt }}
+        </picture>
+      {%- endif -%}
+      {%- if settings.logo == blank -%}
+        <div
+          class="gift-card__image-wrapper"
+          {% if settings.logo_dark != blank %}
+            style="display: var(--horizon-light, flex) var(--horizon-dark, none);"
+          {% endif %}
+        >
           <img
             class="gift-card__image gift-card__image-generic"
             src="{{ 'gift-card/card.svg' | shopify_asset_url }}"
@@ -133,8 +157,8 @@
             width="334"
             loading="eager"
           >
-        {%- endif %}
-      </div>
+        </div>
+      {%- endif -%}
       <div class="gift-card__price">
         <h2>
           <bdi>{{ gift_card.balance | money_with_currency }}</bdi>

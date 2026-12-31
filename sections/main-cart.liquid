@@ -1,8 +1,8 @@
 {% liquid
   assign custom_color = false
-  if section.settings.background_color != blank or section.settings.text_color != blank
+  if section.settings.background_color != blank or section.settings.background_color_dark != blank or section.settings.text_color != blank or section.settings.text_color_dark != blank
     assign custom_color = true
-    render 'contrast-override', background_color: section.settings.background_color, text_color: section.settings.text_color, section_id: section.id
+    render 'contrast-override', color_settings: section.settings, section_id: section.id
   endif
 %}
 
@@ -195,9 +195,21 @@
     },
     {
       "type": "color",
+      "id": "background_color_dark",
+      "label": "t:settings.dark_background",
+      "placeholder": "t:settings.dark_color_fallback"
+    },
+    {
+      "type": "color",
       "id": "text_color",
       "label": "t:settings.text_color",
       "placeholder": "t:settings.default"
+    },
+    {
+      "type": "color",
+      "id": "text_color_dark",
+      "label": "t:settings.dark_text",
+      "placeholder": "t:settings.dark_color_fallback"
     },
     {
       "type": "header",

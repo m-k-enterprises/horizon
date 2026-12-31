@@ -6,15 +6,15 @@
 
 {% assign block_settings = block.settings %}
 {% assign gap_between_elements = block_settings.gap_between_elements %}
-{% if block.settings.background_color != blank %}
-  {% render 'contrast-override', background_color: block.settings.background_color, section_id: block.id %}
+{% if block.settings.background_color != blank or block.settings.background_color_dark != blank %}
+  {% render 'contrast-override', color_settings: block.settings, section_id: block.id %}
 {% endif %}
 
 <marquee-component
   class="
     spacing-style
     gap-style
-    {% if block.settings.background_color != blank %} color-custom-{{ block.id }}{% endif %}
+    {% if block.settings.background_color != blank or block.settings.background_color_dark != blank %} color-custom-{{ block.id }}{% endif %}
   "
   style="
     {%- render 'spacing-style', settings: block_settings %};
@@ -141,6 +141,12 @@
       "id": "background_color",
       "label": "t:settings.background_color",
       "placeholder": "t:settings.default"
+    },
+    {
+      "type": "color",
+      "id": "background_color_dark",
+      "label": "t:settings.dark_background",
+      "placeholder": "t:settings.dark_color_fallback"
     },
     {
       "type": "checkbox",

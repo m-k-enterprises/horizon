@@ -13,6 +13,13 @@
   name="viewport"
   content="width=device-width,initial-scale=1,viewport-fit=cover"
 >
+{%- if request.page_type == 'password' and settings.page_background_color_dark != blank -%}
+  <meta
+    name="theme-color"
+    media="(prefers-color-scheme: dark)"
+    content="{{ settings.page_background_color_dark }}"
+  >
+{%- endif -%}
 <meta
   name="theme-color"
   content=""

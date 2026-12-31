@@ -1,0 +1,132 @@
+{%- doc -%}
+  Renders the logo section or block. An explicit inverse logo takes precedence
+  in both modes. Pixel heights use the selected artwork's own aspect ratio.
+
+  @param {object} logo_settings - Section or block settings
+  @param {string} class - Original logo class
+  @param {string} [attributes] - Theme editor attributes
+
+  @example
+  {% render 'store-logo', logo_settings: block.settings, class: 'logo-block', attributes: block.shopify_attributes %}
+{%- enddoc -%}
+
+{% liquid
+  assign image = settings.logo
+  assign dark_image = settings.logo_dark
+  if logo_settings.inverse and settings.logo_inverse
+    assign image = settings.logo_inverse
+    assign dark_image = nil
+  endif
+  assign fallback_image = image | default: dark_image
+  assign image_class = class | append: '__image'
+%}
+
+<div
+  class="store-logo {{ class }}{% if logo_settings.alignment_horizontal %} {{ class }}--{{ logo_settings.alignment_horizontal }}{% endif %} spacing-style"
+  style="
+    {% if logo_settings.unit == 'percent' %}
+      --logo-width: {{ logo_settings.percent_width }}%;
+    {% else %}
+      {% if image %}
+        --logo-width: {{ image.aspect_ratio | times: logo_settings.pixel_height }}px;
+      {% else %}
+        --logo-width: {{ shop.name.size | times: 0.65 }}em;
+        --logo-height: {{ logo_settings.pixel_height }}px;
+      {% endif %}
+      {% if dark_image %}
+        --logo-width-dark: {{ dark_image.aspect_ratio | times: logo_settings.pixel_height }}px;
+      {% endif %}
+    {% endif %}
+
+    {% if logo_settings.custom_mobile_size %}
+      {% if logo_settings.unit_mobile == 'percent' %}
+        --logo-width-mobile: {{ logo_settings.percent_width_mobile }}%;
+        --logo-height-mobile: auto;
+      {% else %}
+        {% if image %}
+          --logo-width-mobile: {{ image.aspect_ratio | times: logo_settings.pixel_height_mobile }}px;
+        {% else %}
+          --logo-width-mobile: {{ shop.name.size | times: 0.65 }}em;
+          --logo-height-mobile: {{ logo_settings.pixel_height_mobile }}px;
+        {% endif %}
+        {% if dark_image %}
+          --logo-width-mobile-dark: {{ dark_image.aspect_ratio | times: logo_settings.pixel_height_mobile }}px;
+        {% endif %}
+      {% endif %}
+    {% endif %}
+    {% render 'spacing-style', settings: logo_settings %}
+  "
+  {{ attributes }}
+>
+  {% if fallback_image %}
+    <picture class="store-logo__picture {{ class }}__image-wrapper{% unless image %} store-logo__picture--dark-only{% endunless %}">
+      {% if image %}
+        {% render 'logo-dark-source', image: dark_image %}
+      {% endif %}
+      {{-
+        fallback_image
+        | image_url: width: 3840
+        | image_tag:
+          width: fallback_image.width,
+          widths: '240, 352, 832, 1200, 1600, 1920, 2560, 3840',
+          height: fallback_image.height,
+          class: image_class,
+          alt: shop.name,
+          sizes: '100vw'
+      -}}
+    </picture>
+  {% endif %}
+  {% unless image %}
+    {% render 'jumbo-text', text: shop.name, block_settings: logo_settings %}
+  {% endunless %}
+</div>
+
+{% stylesheet %}
+  .store-logo {
+    --current-width: var(--logo-width);
+    --current-width-mobile: var(--logo-width-mobile, var(--current-width));
+
+    display: flex;
+    width: calc(var(--current-width) + var(--padding-inline-start) + var(--padding-inline-end));
+    max-width: 100%;
+    max-height: calc(var(--logo-height, 100%) + var(--padding-block-start) + var(--padding-block-end));
+    font-size: var(--logo-height);
+
+    @media screen and (max-width: 749px) {
+      max-height: calc(
+        var(--logo-height-mobile, var(--logo-height, 100%)) + var(--padding-block-start) + var(--padding-block-end)
+      );
+      font-size: var(--logo-height-mobile, var(--logo-height));
+      width: calc(var(--current-width-mobile) + var(--padding-inline-start) + var(--padding-inline-end));
+    }
+
+    @media screen and (prefers-color-scheme: dark) {
+      --current-width: var(--logo-width-dark, var(--logo-width));
+      --current-width-mobile: var(--logo-width-mobile-dark, var(--logo-width-mobile, var(--current-width)));
+    }
+  }
+
+  .store-logo__picture {
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+    max-height: 100%;
+
+    img {
+      object-fit: contain;
+      width: 100%;
+    }
+  }
+
+  .store-logo__picture--dark-only {
+    display: none;
+
+    @media screen and (prefers-color-scheme: dark) {
+      display: flex;
+
+      & + jumbo-text {
+        display: none;
+      }
+    }
+  }
+{% endstylesheet %}

@@ -1,10 +1,7 @@
 <div
   class="blog-post-content rte"
   style="
-    {% if block.settings.text_color != blank %}
-      --color: {{ block.settings.text_color }};
-      --color-rgb: {{ block.settings.text_color.rgb }};
-    {% endif %}
+    {% render 'text-color', color: block.settings.text_color, dark_color: block.settings.text_color_dark %}
   "
 >
   <rte-formatter>
@@ -33,6 +30,12 @@
       "id": "text_color",
       "label": "t:settings.text_color",
       "placeholder": "t:settings.default"
+    },
+    {
+      "type": "color",
+      "id": "text_color_dark",
+      "label": "t:settings.dark_text",
+      "placeholder": "t:settings.dark_color_fallback"
     }
   ],
   "presets": [

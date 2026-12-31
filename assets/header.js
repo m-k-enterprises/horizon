@@ -66,6 +66,14 @@ class HeaderComponent extends Component {
    */
   #scrollRafId = null;
 
+  #darkMode = window.matchMedia('(prefers-color-scheme: dark)');
+
+  #updateThemeColor = () => {
+    const { themeColor, themeColorDark } = this.dataset;
+    const color = this.#darkMode.matches && themeColorDark ? themeColorDark : themeColor;
+    if (color) changeMetaThemeColor(color);
+  };
+
   /**
    * Keeps the global `--header-height` custom property up to date,
    * which other theme components can then consume
@@ -103,7 +111,7 @@ class HeaderComponent extends Component {
 
       if (alwaysSticky) {
         this.dataset.stickyState = isIntersecting ? 'inactive' : 'active';
-        if (this.dataset.themeColor) changeMetaThemeColor(this.dataset.themeColor);
+        this.#updateThemeColor();
       } else {
         this.#offscreen = !isIntersecting || this.dataset.stickyState === 'active';
       }
@@ -180,6 +188,10 @@ class HeaderComponent extends Component {
     const isScrollingUp = scrollTop < this.#lastScrollTop;
     const isAtTop = headerTop >= 0;
 
+    // Swapping artwork can trigger a scroll event without any movement.
+    // Keep the current sticky state until the shopper actually scrolls.
+    if (!isAtTop && scrollTop === this.#lastScrollTop) return;
+
     if (this.#timeout) {
       clearTimeout(this.#timeout);
       this.#timeout = null;
@@ -226,6 +238,11 @@ class HeaderComponent extends Component {
     this.#resizeObserver.observe(this);
     this.addEventListener('overflowMinimum', this.#handleOverflowMinimum);
 
+    if (this.dataset.themeColorDark) {
+      this.#updateThemeColor();
+      this.#darkMode.addEventListener('change', this.#updateThemeColor);
+    }
+
     const stickyMode = this.getAttribute('sticky');
     if (stickyMode) {
       this.#observeStickyPosition(stickyMode === 'always');
@@ -244,6 +261,7 @@ class HeaderComponent extends Component {
     this.#resizeObserver.disconnect();
     this.#intersectionObserver?.disconnect();
     this.removeEventListener('overflowMinimum', this.#handleOverflowMinimum);
+    this.#darkMode.removeEventListener('change', this.#updateThemeColor);
     scrollContainerMediaQuery.removeEventListener('change', this.#handleBreakpointChange);
     this.#scrollContainer?.removeEventListener('scroll', this.#handleWindowScroll);
     this.#scrollContainer = null;

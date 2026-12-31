@@ -291,6 +291,13 @@
       "visible_if": "{{ block.settings.background_media == 'none' }}"
     },
     {
+      "type": "color",
+      "id": "background_color_dark",
+      "label": "t:settings.dark_background",
+      "placeholder": "t:settings.dark_color_fallback",
+      "visible_if": "{{ block.settings.background_media == 'none' }}"
+    },
+    {
       "type": "video",
       "id": "video",
       "label": "t:settings.video",
@@ -347,6 +354,14 @@
       "label": "t:settings.overlay_color",
       "alpha": true,
       "default": "#00000026",
+      "visible_if": "{{ block.settings.toggle_overlay }}"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color_dark",
+      "label": "t:settings.dark_overlay_color",
+      "placeholder": "t:settings.dark_color_fallback",
+      "alpha": true,
       "visible_if": "{{ block.settings.toggle_overlay }}"
     },
     {
@@ -430,6 +445,13 @@
       "id": "border_color",
       "label": "t:settings.color",
       "placeholder": "t:settings.default",
+      "visible_if": "{{ block.settings.border != 'none' }}"
+    },
+    {
+      "type": "color",
+      "id": "border_color_dark",
+      "label": "t:settings.dark_color",
+      "placeholder": "t:settings.dark_color_fallback",
       "visible_if": "{{ block.settings.border != 'none' }}"
     },
     {

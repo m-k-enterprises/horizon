@@ -1,8 +1,7 @@
 {% assign block_settings = block.settings %}
 {% liquid
-  assign is_custom_input = false
   if block_settings.input_style == 'custom'
-    assign is_custom_input = true
+    assign custom_input = block_settings
   endif
 %}
 {% render 'button-custom-styles', block_settings: block_settings, block_id: block.id %}
@@ -17,7 +16,7 @@
   {% if block_settings.heading != blank %}
     <div
       class="email-signup__heading {{ block_settings.heading_preset }}"
-      style="{% if block_settings.heading_text_color != blank %}--color: {{ block_settings.heading_text_color }}; --color-rgb: {{ block_settings.heading_text_color.rgb }};{% endif %}"
+      style="{% render 'text-color', color: block_settings.heading_text_color, dark_color: block_settings.heading_text_color_dark %}"
     >
       {{ block_settings.heading | escape }}
     </div>
@@ -31,6 +30,7 @@
       endif
       if block_settings.border_style == 'underline'
         assign input_group_classes = input_group_classes | append: ' email-signup__input-group--underline'
+        assign underlined = true
       endif
       if block_settings.border_style == 'none'
         assign input_group_classes = input_group_classes | append: ' email-signup__input-group--no-border'
@@ -43,9 +43,11 @@
     <div
       class="{{ input_group_classes }}"
       style="
-        --border-width: {% if is_custom_input %}{{ block_settings.border_width }}px{% else %}var(--style-border-width-inputs){% endif %};
-        --border-radius: {% if is_custom_input %}{{ block_settings.border_radius }}px{% else %}var(--style-border-radius-inputs){% endif %};
-        {% if is_custom_input %}{% render 'input-custom-styles', block_settings: block_settings %}{% endif %}
+        --border-width: {% if custom_input %}{{ block_settings.border_width }}px{% else %}var(--style-border-width-inputs){% endif %};
+        --border-radius: {% if custom_input %}{{ block_settings.border_radius }}px{% else %}var(--style-border-radius-inputs){% endif %};
+        {% if custom_input or underlined %}
+          {% render 'input-custom-styles', block_settings: custom_input, transparent: underlined %}
+        {% endif %}
       "
     >
       <label
@@ -56,7 +58,7 @@
       </label>
       <input
         id="EmailInput-{{ block.id }}"
-        class="email-signup__input email-signup__input--{{ block_settings.border_style }} {% if is_custom_input %}{{ block_settings.input_type_preset }}{% else %}{{ settings.type_preset }}{% endif %} {{ block_settings.border_variation }}"
+        class="email-signup__input email-signup__input--{{ block_settings.border_style }} {% if custom_input %}{{ block_settings.input_type_preset }}{% else %}{{ settings.type_preset }}{% endif %} {{ block_settings.border_variation }}"
         type="email"
         name="contact[email]"
         autocorrect="off"
@@ -467,6 +469,12 @@
       "label": "t:settings.color"
     },
     {
+      "type": "color",
+      "id": "heading_text_color_dark",
+      "label": "t:settings.dark_color",
+      "placeholder": "t:settings.dark_color_fallback"
+    },
+    {
       "type": "select",
       "id": "heading_preset",
       "label": "t:settings.type_preset",
@@ -579,6 +587,13 @@
     },
     {
       "type": "color",
+      "id": "input_background_color_dark",
+      "label": "t:settings.dark_background",
+      "placeholder": "t:settings.dark_color_fallback",
+      "visible_if": "{{ block.settings.input_style == \"custom\" and block.settings.border_style != \"underline\" }}"
+    },
+    {
+      "type": "color",
       "id": "input_text_color",
       "label": "t:settings.text",
       "placeholder": "t:settings.default",
@@ -586,9 +601,23 @@
     },
     {
       "type": "color",
+      "id": "input_text_color_dark",
+      "label": "t:settings.dark_text",
+      "placeholder": "t:settings.dark_color_fallback",
+      "visible_if": "{{ block.settings.input_style == \"custom\" }}"
+    },
+    {
+      "type": "color",
       "id": "input_border_color",
       "label": "t:settings.borders",
       "placeholder": "t:settings.default",
+      "visible_if": "{{ block.settings.input_style == \"custom\" }}"
+    },
+    {
+      "type": "color",
+      "id": "input_border_color_dark",
+      "label": "t:settings.dark_borders",
+      "placeholder": "t:settings.dark_color_fallback",
       "visible_if": "{{ block.settings.input_style == \"custom\" }}"
     },
     {
@@ -677,9 +706,25 @@
     },
     {
       "type": "color",
+      "id": "custom_button_background_dark",
+      "label": "t:settings.dark_background",
+      "placeholder": "t:settings.dark_color_fallback",
+      "alpha": true,
+      "visible_if": "{{ block.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
       "id": "custom_button_text",
       "label": "t:settings.text",
       "default": "{{ settings.color_palette.background }}",
+      "alpha": true,
+      "visible_if": "{{ block.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
+      "id": "custom_button_text_dark",
+      "label": "t:settings.dark_text",
+      "placeholder": "t:settings.dark_color_fallback",
       "alpha": true,
       "visible_if": "{{ block.settings.style_class == 'button-custom' }}"
     },
@@ -693,9 +738,24 @@
     },
     {
       "type": "color",
+      "id": "custom_button_border_dark",
+      "label": "t:settings.dark_borders",
+      "placeholder": "t:settings.dark_color_fallback",
+      "alpha": true,
+      "visible_if": "{{ block.settings.style_class == 'button-custom' }}"
+    },
+    {
+      "type": "color",
       "id": "link_text_color",
       "label": "t:settings.link_text_color",
       "placeholder": "t:settings.default",
+      "visible_if": "{{ block.settings.style_class == 'button-unstyled' }}"
+    },
+    {
+      "type": "color",
+      "id": "link_text_color_dark",
+      "label": "t:settings.dark_link_text_color",
+      "placeholder": "t:settings.dark_color_fallback",
       "visible_if": "{{ block.settings.style_class == 'button-unstyled' }}"
     },
     {

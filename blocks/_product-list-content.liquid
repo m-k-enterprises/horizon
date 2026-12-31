@@ -306,6 +306,13 @@
       "visible_if": "{{ block.settings.background_media == 'none' }}"
     },
     {
+      "type": "color",
+      "id": "background_color_dark",
+      "label": "t:settings.dark_background",
+      "placeholder": "t:settings.dark_color_fallback",
+      "visible_if": "{{ block.settings.background_media == 'none' }}"
+    },
+    {
       "type": "video",
       "id": "video",
       "label": "t:settings.video",
@@ -398,6 +405,13 @@
       "id": "border_color",
       "label": "t:settings.color",
       "placeholder": "t:settings.default",
+      "visible_if": "{{ block.settings.border != 'none' }}"
+    },
+    {
+      "type": "color",
+      "id": "border_color_dark",
+      "label": "t:settings.dark_color",
+      "placeholder": "t:settings.dark_color_fallback",
       "visible_if": "{{ block.settings.border != 'none' }}"
     },
     {

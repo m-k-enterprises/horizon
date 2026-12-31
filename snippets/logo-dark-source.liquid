@@ -1,0 +1,39 @@
+{%- doc -%}
+  Adds an optional dark logo source to a picture. Intrinsic dimensions allow
+  the two images to have different proportions without stretching either.
+
+  @param {object} [image] - Dark mode logo
+  @param {number} [height] - Header logo display height
+  @param {number} [width] - Fixed image width for the gift card
+
+  @example
+  {% render 'logo-dark-source', image: settings.logo_dark, height: settings.logo_height %}
+{%- enddoc -%}
+
+{% if image != blank %}
+  <source
+    media="screen and (prefers-color-scheme: dark)"
+    width="{{ image.width }}"
+    height="{{ image.height }}"
+    {% if height %}
+      {% assign height_2x = height | times: 2 %}
+      {% assign height_3x = height | times: 3 %}
+      srcset="{{ image | image_url: height: height }} 1x, {{ image | image_url: height: height_2x }} 2x, {{ image | image_url: height: height_3x }} 3x"
+    {% elsif width %}
+      srcset="{{ image | image_url: width: width }}"
+    {% else %}
+      {% assign widths = '240,352,832,1200,1600,1920,2560' | split: ',' %}
+      {% assign maximum = image.width | at_most: 3840 %}
+      sizes="100vw"
+      srcset="
+        {%- for size in widths -%}
+          {%- assign pixels = size | plus: 0 -%}
+          {%- if pixels < maximum -%}
+            {{ image | image_url: width: pixels }} {{ pixels }}w,
+          {%- endif -%}
+        {%- endfor -%}
+        {{ image | image_url: width: maximum }} {{ maximum }}w
+      "
+    {% endif %}
+  >
+{% endif %}

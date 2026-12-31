@@ -19,7 +19,7 @@
     "
     style="
       {% render 'typography-style', settings: block_settings, preset: 'custom' %}
-      {% if block_settings.text_color != blank %}--color: {{ block_settings.text_color }}; --color-rgb: {{ block_settings.text_color.rgb }};{% endif %}
+      {% render 'text-color', color: block_settings.text_color, dark_color: block_settings.text_color_dark %}
       --width: 100%;
       --text-align: center;
       --line-height: 1;
@@ -249,6 +249,12 @@
       "id": "text_color",
       "label": "t:settings.text_color",
       "placeholder": "t:settings.default"
+    },
+    {
+      "type": "color",
+      "id": "text_color_dark",
+      "label": "t:settings.dark_text",
+      "placeholder": "t:settings.dark_color_fallback"
     }
   ],
   "presets": [

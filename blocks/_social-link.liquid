@@ -1,8 +1,17 @@
-{% if block.settings.icon_color != blank %}
+{% if block.settings.icon_color != blank or block.settings.icon_color_dark != blank %}
   {% style %}
-    .social-icon--{{ block.id }} {
-      color: {{ block.settings.icon_color }};
-    }
+    {% if block.settings.icon_color != blank %}
+      .social-icon--{{ block.id }} {
+        color: {{ block.settings.icon_color }};
+      }
+    {% endif %}
+    {% if block.settings.icon_color_dark != blank %}
+      @media screen and (prefers-color-scheme: dark) {
+        .social-icon--{{ block.id }} {
+          color: {{ block.settings.icon_color_dark }};
+        }
+      }
+    {% endif %}
   {% endstyle %}
 {% endif %}
 
@@ -116,6 +125,12 @@
       "id": "icon_color",
       "label": "t:settings.color",
       "placeholder": "t:settings.default"
+    },
+    {
+      "type": "color",
+      "id": "icon_color_dark",
+      "label": "t:settings.dark_color",
+      "placeholder": "t:settings.dark_color_fallback"
     }
   ],
   "presets": [

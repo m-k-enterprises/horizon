@@ -5,17 +5,17 @@
 {% endcapture %}
 
 {% liquid
-  if block_settings.background_color != blank
+  if block_settings.background_color != blank or block_settings.background_color_dark != blank
     assign skip_contrast = false
     if block_settings.background_media != blank and block_settings.background_media != 'none'
       assign skip_contrast = true
     endif
-    render 'contrast-override', background_color: block_settings.background_color, section_id: block.id, skip_contrast: skip_contrast
+    render 'contrast-override', color_settings: block_settings, section_id: block.id, skip_contrast: skip_contrast
   endif
 %}
 
 <div
-  class="card{% if block_settings.background_color != blank %} color-custom-{{ block.id }}{% endif %}"
+  class="card{% if block_settings.background_color != blank or block_settings.background_color_dark != blank %} color-custom-{{ block.id }}{% endif %}"
   ref="slides[]"
   data-carousel-card
   {{ block.shopify_attributes }}
@@ -382,6 +382,13 @@
       "visible_if": "{{ block.settings.background_media == 'none' }}"
     },
     {
+      "type": "color",
+      "id": "background_color_dark",
+      "label": "t:settings.dark_background",
+      "placeholder": "t:settings.dark_color_fallback",
+      "visible_if": "{{ block.settings.background_media == 'none' }}"
+    },
+    {
       "type": "video",
       "id": "video",
       "label": "t:settings.video",
@@ -463,6 +470,14 @@
       "label": "t:settings.overlay_color",
       "alpha": true,
       "default": "#00000026",
+      "visible_if": "{{ block.settings.toggle_overlay }}"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color_dark",
+      "label": "t:settings.dark_overlay_color",
+      "placeholder": "t:settings.dark_color_fallback",
+      "alpha": true,
       "visible_if": "{{ block.settings.toggle_overlay }}"
     },
     {

@@ -1,0 +1,108 @@
+{% doc %}
+  Renders the page and control colours inside a root CSS rule.
+  Dark overrides recalculate hover and focus using the resolved control colours.
+
+  @param {boolean} [dark] - Only emit controls with at least one dark override.
+
+  @example
+  {% render 'palette-controls', dark: true %}
+{% enddoc %}
+
+{% assign controls = 'page,quick_add,primary_button,secondary_button,input,variant,selected_variant' | split: ',' %}
+{% for control in controls %}
+  {% liquid
+    # Most controls share a palette_<control>_<role> setting, with an optional _dark counterpart.
+    case control
+      when 'page'
+        assign background_key = 'page_background_color'
+        assign text_key = 'page_text_color'
+      when 'quick_add'
+        assign background_key = 'quick_add_background'
+        assign text_key = 'quick_add_text'
+      else
+        assign prefix = 'palette_' | append: control
+        assign background_key = prefix | append: '_background'
+        assign text_key = prefix | append: '_text'
+        assign border_key = prefix | append: '_border'
+        assign border = settings[border_key]
+    endcase
+
+    assign background = settings[background_key]
+    assign text = settings[text_key]
+    assign fallback_rgb = nil
+    assign property = control | replace: '_', '-'
+
+    if dark
+      assign dark_background_key = background_key | append: '_dark'
+      assign dark_text_key = text_key | append: '_dark'
+      assign dark_border = nil
+      unless control == 'page' or control == 'quick_add'
+        assign dark_border_key = border_key | append: '_dark'
+        assign dark_border = settings[dark_border_key]
+      endunless
+      if settings[dark_background_key] == blank and settings[dark_text_key] == blank and dark_border == blank
+        continue
+      endif
+
+      assign background = settings[dark_background_key] | default: background
+      assign border = dark_border | default: border
+
+      # Only adjust the original palette default when the new background would hide it.
+      assign default_text = settings.color_palette.foreground
+      if control == 'primary_button' or control == 'selected_variant'
+        assign default_text = settings.color_palette.background
+      endif
+      if settings[dark_text_key] != blank
+        assign text = settings[dark_text_key]
+      elsif settings[dark_background_key] != blank and background.alpha == 1 and text == default_text
+        assign contrast = background | color_contrast: text
+        if contrast < 4.5
+          capture fallback
+            render 'control-text-contrast', background: background
+          endcapture
+          assign colors = fallback | split: '||'
+          assign text = colors[0]
+          assign fallback_rgb = colors[1]
+        endif
+      endif
+    endif
+    assign text_rgb = fallback_rgb | default: text.rgb
+  %}
+  {% if control == 'page' %}
+    --color-background: {{ background }};
+    --color-background-rgb: {{ background.rgb }};
+    --color-foreground: {{ text }};
+    --color-foreground-rgb: {{ text_rgb }};
+    --color-border: {{ text }};
+    --color-border-rgb: {{ text_rgb }};
+    {% render 'brightness-opacities', background: background %}
+    {% continue %}
+  {% elsif control == 'quick_add' %}
+    --color-quick-add-background: {{ background }};
+    --color-quick-add-text: {{ text }};
+    {% continue %}
+  {% endif %}
+
+  --color-{{ property }}-background: rgb({{ background.rgba }});
+  --color-{{ property }}-text: rgb({{ text_rgb }} / {{ text.alpha | default: 1 }});
+  --color-{{ property }}-border: rgb({{ border.rgba }});
+  {% unless control contains 'button' %}
+    --color-{{ property }}-text-rgb: {{ text_rgb }};
+  {% endunless %}
+  {% if control == 'primary_button' %}
+    {% if background.alpha == 0 %}
+      --color-primary-button-focus-outline: rgb({{ text_rgb }});
+    {% else %}
+      --color-primary-button-focus-outline: rgb({{ background.rgb }});
+    {% endif %}
+  {% endif %}
+  {% unless control == 'input' %}
+    {% capture hover %}
+      {% render 'resolve-custom-hover', base_bg: background, base_text: text, base_border: border %}
+    {% endcapture %}
+    {% assign hover_colors = hover | strip | split: '||' %}
+    --color-{{ property }}-hover-background: {{ hover_colors[0] }};
+    --color-{{ property }}-hover-text: {{ hover_colors[1] }};
+    --color-{{ property }}-hover-border: {{ hover_colors[2] }};
+  {% endunless %}
+{% endfor %}

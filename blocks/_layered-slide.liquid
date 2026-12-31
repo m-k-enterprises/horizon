@@ -6,8 +6,8 @@
     assign preview_image = block.settings.video_1.preview_image
   endif
 
-  if block.settings.background_color != blank
-    render 'contrast-override', background_color: block.settings.background_color, section_id: block.id, skip_contrast: true
+  if block.settings.background_color != blank or block.settings.background_color_dark != blank
+    render 'contrast-override', color_settings: block.settings, section_id: block.id, skip_contrast: true
   endif
 -%}
 
@@ -75,7 +75,7 @@
       {{ placeholder_name | placeholder_svg_tag: 'layered-slideshow__image' }}
     {%- endif -%}
     <div
-      class="layered-slideshow__content spacing-style{% if block.settings.background_color != blank %} color-custom-{{ block.id }}{% endif %} background-transparent"
+      class="layered-slideshow__content spacing-style{% if block.settings.background_color != blank or block.settings.background_color_dark != blank %} color-custom-{{ block.id }}{% endif %} background-transparent"
       style="{% render 'spacing-style', settings: block.settings %}"
     >
       <div
@@ -300,6 +300,12 @@
       "placeholder": "t:settings.default"
     },
     {
+      "type": "color",
+      "id": "background_color_dark",
+      "label": "t:settings.dark_background",
+      "placeholder": "t:settings.dark_color_fallback"
+    },
+    {
       "type": "checkbox",
       "id": "toggle_overlay",
       "label": "t:settings.media_overlay"
@@ -310,6 +316,14 @@
       "label": "t:settings.overlay_color",
       "alpha": true,
       "default": "#00000026",
+      "visible_if": "{{ block.settings.toggle_overlay }}"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color_dark",
+      "label": "t:settings.dark_overlay_color",
+      "placeholder": "t:settings.dark_color_fallback",
+      "alpha": true,
       "visible_if": "{{ block.settings.toggle_overlay }}"
     },
     {

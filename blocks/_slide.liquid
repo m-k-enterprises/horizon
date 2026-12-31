@@ -14,12 +14,18 @@
       assign rounded_image_corners = true
     endif
 
-    if block_settings.background_color != blank
+    assign dark_slide = block_settings.background_color_dark | default: block_settings.background_color
+    assign dark_section = section.settings.background_color_dark | default: section.settings.background_color
+    if dark_slide == blank or dark_section == dark_slide
+      assign rounded_dark_corners = true
+    endif
+
+    if block_settings.background_color != blank or block_settings.background_color_dark != blank
       assign skip_slide_contrast = false
       if section.settings.content_position == 'on-media'
         assign skip_slide_contrast = true
       endif
-      render 'contrast-override', background_color: block_settings.background_color, section_id: block.id, skip_contrast: skip_slide_contrast
+      render 'contrast-override', color_settings: block_settings, section_id: block.id, skip_contrast: skip_slide_contrast
       assign class = 'color-custom-' | append: block.id
     endif
   %}
@@ -36,7 +42,13 @@
     {% endstyle %}
   {% endif %}
 
-  <div class="slide__image-container{% if rounded_image_corners %} slide__image-container--rounded{% endif %}">
+  <div
+    class="
+      slide__image-container
+      {% if rounded_image_corners %}slide__image-container--rounded{% endif %}
+      {% if rounded_dark_corners %}slide__image-container--rounded-dark{% endif %}
+    "
+  >
     {%- if block_settings.toggle_overlay -%}
       {% render 'overlay', settings: block_settings %}
     {%- endif -%}
@@ -190,8 +202,16 @@
     opacity: 1;
   }
 
-  slideshow-slide .slide__image-container--rounded {
-    border-radius: var(--corner-radius, 0);
+  @media not screen and (prefers-color-scheme: dark) {
+    slideshow-slide .slide__image-container--rounded {
+      border-radius: var(--corner-radius, 0);
+    }
+  }
+
+  @media screen and (prefers-color-scheme: dark) {
+    slideshow-slide .slide__image-container--rounded-dark {
+      border-radius: var(--corner-radius, 0);
+    }
   }
 {% endstylesheet %}
 
@@ -407,6 +427,12 @@
       "placeholder": "t:settings.default"
     },
     {
+      "type": "color",
+      "id": "background_color_dark",
+      "label": "t:settings.dark_background",
+      "placeholder": "t:settings.dark_color_fallback"
+    },
+    {
       "type": "checkbox",
       "id": "toggle_overlay",
       "label": "t:settings.media_overlay"
@@ -417,6 +443,14 @@
       "label": "t:settings.overlay_color",
       "alpha": true,
       "default": "#00000026",
+      "visible_if": "{{ block.settings.toggle_overlay }}"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color_dark",
+      "label": "t:settings.dark_overlay_color",
+      "placeholder": "t:settings.dark_color_fallback",
+      "alpha": true,
       "visible_if": "{{ block.settings.toggle_overlay }}"
     },
     {

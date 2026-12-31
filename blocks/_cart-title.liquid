@@ -11,13 +11,13 @@
 
 {% liquid
   assign block_settings = block.settings
-  if block_settings.text_color != blank
-    render 'contrast-override', background_color: '', text_color: block_settings.text_color, section_id: block.id
+  if block_settings.text_color != blank or block_settings.text_color_dark != blank
+    render 'contrast-override', color_settings: block_settings, section_id: block.id
   endif
 %}
 
 <div
-  class="cart-title spacing-style text-{{ block_settings.alignment }}{% if block_settings.text_color != blank %} color-custom-{{ block.id }}{% endif %}"
+  class="cart-title spacing-style text-{{ block_settings.alignment }}{% if block_settings.text_color != blank or block_settings.text_color_dark != blank %} color-custom-{{ block.id }}{% endif %}"
   style="{% render 'spacing-style', settings: block_settings %}"
   {{ block.shopify_attributes }}
 >
@@ -142,6 +142,12 @@
       "id": "text_color",
       "label": "t:settings.text_color",
       "placeholder": "t:settings.default"
+    },
+    {
+      "type": "color",
+      "id": "text_color_dark",
+      "label": "t:settings.dark_text",
+      "placeholder": "t:settings.dark_color_fallback"
     },
     {
       "type": "header",

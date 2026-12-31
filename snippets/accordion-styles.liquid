@@ -26,6 +26,10 @@
     --show-fallback-borders: 1;
   }
 
+  .accordion--dividers.accordion--dark-only:is([style*='--border-width: 0'], [style*='--border-style: none']) {
+    --show-fallback-borders: var(--horizon-light, 1) var(--horizon-dark, 0);
+  }
+
   .accordion--dividers accordion-custom:first-child .details {
     border-block-start: calc(var(--style-border-width) * var(--show-fallback-borders)) solid var(--color-border);
   }

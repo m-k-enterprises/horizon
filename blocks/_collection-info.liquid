@@ -1,9 +1,9 @@
 {% assign block_settings = block.settings %}
-{% if block_settings.background_color != blank %}
-  {% render 'contrast-override', background_color: block_settings.background_color, section_id: block.id %}
+{% if block_settings.background_color != blank or block_settings.background_color_dark != blank %}
+  {% render 'contrast-override', color_settings: block_settings, section_id: block.id %}
 {% endif %}
 <div
-  class="collection-info collection-info--{{ block_settings.placement }}{% if block_settings.background_color != blank %} color-custom-{{ block.id }}{% endif %}"
+  class="collection-info collection-info--{{ block_settings.placement }}{% if block_settings.background_color != blank or block_settings.background_color_dark != blank %} color-custom-{{ block.id }}{% endif %}"
   style="{% render 'spacing-style', settings: block_settings %} {% if block_settings.icons_style contains 'large' %} --slideshow-icon-padding: 0px{% endif %}"
   {{ block.shopify_attributes }}
 >
@@ -49,6 +49,12 @@
       "id": "background_color",
       "label": "t:settings.background_color",
       "placeholder": "t:settings.default"
+    },
+    {
+      "type": "color",
+      "id": "background_color_dark",
+      "label": "t:settings.dark_background",
+      "placeholder": "t:settings.dark_color_fallback"
     },
     {
       "type": "header",

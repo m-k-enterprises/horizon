@@ -2,10 +2,10 @@
   class="social-icons__wrapper social-icons__wrapper--{{ block.id }}"
   {{ block.shopify_attributes }}
 >
-  {% if block.settings.icon_color != blank %}
+  {% if block.settings.icon_color != blank or block.settings.icon_color_dark != blank %}
     {% style %}
       .social-icons__wrapper--{{ block.id }} {
-        --color-utilities: {{ block.settings.icon_color }};
+        --color-utilities: {% render 'color-value', color: block.settings.icon_color, dark_color: block.settings.icon_color_dark, fallback: 'var(--color-foreground-muted)' %};
       }
     {% endstyle %}
   {% endif %}
@@ -180,6 +180,12 @@
       "id": "icon_color",
       "label": "t:settings.color",
       "placeholder": "t:settings.default"
+    },
+    {
+      "type": "color",
+      "id": "icon_color_dark",
+      "label": "t:settings.dark_color",
+      "placeholder": "t:settings.dark_color_fallback"
     },
     {
       "type": "header",
