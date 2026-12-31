@@ -1,8 +1,7 @@
 {% assign block_settings = block.settings %}
 {% liquid
-  assign is_custom_input = false
   if block_settings.input_style == 'custom'
-    assign is_custom_input = true
+    assign custom_input = block_settings
   endif
 %}
 {% render 'button-custom-styles', block_settings: block_settings, block_id: block.id %}
@@ -31,6 +30,7 @@
       endif
       if block_settings.border_style == 'underline'
         assign input_group_classes = input_group_classes | append: ' email-signup__input-group--underline'
+        assign underlined = true
       endif
       if block_settings.border_style == 'none'
         assign input_group_classes = input_group_classes | append: ' email-signup__input-group--no-border'
@@ -43,9 +43,11 @@
     <div
       class="{{ input_group_classes }}"
       style="
-        --border-width: {% if is_custom_input %}{{ block_settings.border_width }}px{% else %}var(--style-border-width-inputs){% endif %};
-        --border-radius: {% if is_custom_input %}{{ block_settings.border_radius }}px{% else %}var(--style-border-radius-inputs){% endif %};
-        {% if is_custom_input %}{% render 'input-custom-styles', block_settings: block_settings %}{% endif %}
+        --border-width: {% if custom_input %}{{ block_settings.border_width }}px{% else %}var(--style-border-width-inputs){% endif %};
+        --border-radius: {% if custom_input %}{{ block_settings.border_radius }}px{% else %}var(--style-border-radius-inputs){% endif %};
+        {% if custom_input or underlined %}
+          {% render 'input-custom-styles', block_settings: custom_input, transparent: underlined %}
+        {% endif %}
       "
     >
       <label
@@ -56,7 +58,7 @@
       </label>
       <input
         id="EmailInput-{{ block.id }}"
-        class="email-signup__input email-signup__input--{{ block_settings.border_style }} {% if is_custom_input %}{{ block_settings.input_type_preset }}{% else %}{{ settings.type_preset }}{% endif %} {{ block_settings.border_variation }}"
+        class="email-signup__input email-signup__input--{{ block_settings.border_style }} {% if custom_input %}{{ block_settings.input_type_preset }}{% else %}{{ settings.type_preset }}{% endif %} {{ block_settings.border_variation }}"
         type="email"
         name="contact[email]"
         autocorrect="off"

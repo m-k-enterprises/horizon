@@ -80,10 +80,12 @@
 
       # A matching submenu normally inherits the row text. Its background can diverge in just one mode.
       if parent_background_color != effective_submenu_color or block_settings.text_color != blank
-        assign submenu_background = block_settings.background_color
+        assign submenu_background = effective_submenu_color
       endif
-      if dark_parent_background != dark_submenu_color or block_settings.background_color_dark != blank or block_settings.text_color_dark != blank
+      if dark_parent_background != dark_submenu_color or block_settings.text_color_dark != blank or block_settings.text_color != blank
         assign submenu_background_dark = dark_submenu_color
+      elsif submenu_background != blank
+        assign submenu_light_only = true
       endif
       if submenu_background != blank or block_settings.text_color != blank or submenu_background_dark != blank
         assign background_color_classes = ' color-custom-' | append: block.id
@@ -109,6 +111,7 @@
       text_color: block_settings.text_color,
       dark_background_color: submenu_background_dark,
       dark_text_color: block_settings.text_color_dark,
+      light_only: submenu_light_only,
       section_id: block.id
     %}
 

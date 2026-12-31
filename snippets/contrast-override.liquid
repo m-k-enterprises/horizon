@@ -28,6 +28,7 @@
   @param {color} [dark_text_color] - Optional dark text.
   @param {color} [dark_border_color] - Optional dark border.
   @param {color} [default_text_color] - Theme default for controls with palette text.
+  @param {boolean} [light_only] - Inherit the enclosing colours in dark mode.
   @param {string} section_id - Unique identifier for scoping the CSS variables.
   @param {boolean} [skip_contrast] - When true, apply only the background color without any contrast overrides.
   @param {string} [preset] - One of 'content' (default) or 'ui'. Controls which token categories are emitted.
@@ -69,7 +70,7 @@
 
 {% if background_color != blank or text_color != blank or has_dark_colors %}
   {% style %}
-    {% if has_dark_colors %}
+    {% if has_dark_colors or light_only %}
       @media not screen and (prefers-color-scheme: dark) {
     {% endif %}
     {% render 'contrast-colors',
@@ -81,9 +82,10 @@
       skip_contrast: skip_contrast,
       preset: preset
     %}
-    {% if has_dark_colors %}
+    {% if has_dark_colors or light_only %}
       }
-
+    {% endif %}
+    {% if has_dark_colors and light_only != true %}
       {% liquid
         assign dark_background = dark_background_color | default: background_color
         assign dark_text = dark_text_color | default: text_color
@@ -96,8 +98,7 @@
       @media screen and (prefers-color-scheme: dark) {
         {% unless skip_contrast %}
           .color-custom-{{ section_id }} {
-            --horizon-inherit: ;
-            --horizon-contrast: initial;
+            {% render 'dark-surface-styles', background: dark_background_color %}
           }
         {% endunless %}
         {% render 'contrast-colors',

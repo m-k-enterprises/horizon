@@ -697,16 +697,7 @@
       --horizon-light: ;
       --horizon-dark: initial;
       {% if settings.page_background_color_dark != blank or settings.page_text_color_dark != blank %}
-        --horizon-inherit: ;
-        --horizon-contrast: initial;
-      {% endif %}
-
-      {% if settings.page_background_color_dark != blank %}
-        /* Status icons inherit the local text colour, including in sections that remain light. */
-        @supports (color: color-mix(in srgb, currentColor, currentColor)) {
-          --color-error: color-mix(in srgb, var(--color-error-base), currentColor 70%);
-          --color-success: color-mix(in srgb, var(--color-success-base), currentColor 70%);
-        }
+        {% render 'dark-surface-styles', background: settings.page_background_color_dark %}
       {% endif %}
       {% if settings.popover_border_color_dark != blank %}
         --style-border-popover: {{ settings.popover_border_width }}px solid {{ settings.popover_border_color_dark }};

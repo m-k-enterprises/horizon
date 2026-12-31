@@ -1,0 +1,18 @@
+{%- doc -%}
+  Enables inherited text contrast for a dark appearance. Status icons on a
+  configured surface use its foreground while retaining their status colour.
+
+  @param {color} [background] - The background configured for dark mode.
+
+  @example
+  {% render 'dark-surface-styles', background: settings.page_background_color_dark %}
+{%- enddoc -%}
+
+--horizon-inherit: ;
+--horizon-contrast: initial;
+{% if background != blank and background.alpha != 0 %}
+  @supports (color: color-mix(in srgb, currentColor, currentColor)) {
+    --color-error: color-mix(in srgb, var(--color-error-base), currentColor 70%);
+    --color-success: color-mix(in srgb, var(--color-success-base), currentColor 70%);
+  }
+{% endif %}

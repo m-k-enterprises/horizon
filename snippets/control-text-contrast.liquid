@@ -3,7 +3,7 @@
   RGB channels separated by ||, matching the palette used by contrast-colors.
 
   @param {color} background - Effective control background.
-  @param {color} text - Inherited text to try before picking a palette extreme.
+  @param {color} [text] - Inherited text to try before choosing the strongest palette contrast.
 
   @example
   {% capture result %}{% render 'control-text-contrast', background: background, text: settings.page_text_color %}{% endcapture %}
@@ -11,17 +11,36 @@
 {%- enddoc -%}
 
 {%- liquid
-  assign contrast = background | color_contrast: text
+  assign contrast = 0
+  if text != blank
+    assign contrast = background | color_contrast: text
+  endif
   if contrast >= 4.5
-    echo text
-    echo '||'
-    echo text.rgb
+    assign foreground = text
   else
-    assign brightness = background | color_brightness
-    if brightness > 128
-      echo 'var(--palette-darkest)||var(--palette-darkest-rgb)'
+    assign best_contrast = 0
+    for candidate in settings.color_palette
+      if candidate.alpha == 1
+        assign candidate_contrast = background | color_contrast: candidate
+        if candidate_contrast > best_contrast
+          assign best_contrast = candidate_contrast
+          assign foreground = candidate
+        endif
+      endif
+    endfor
+  endif
+  if foreground != blank
+    echo foreground
+    echo '||'
+    echo foreground.rgb
+  else
+    # The theme uses black and white when the palette has no opaque colours.
+    assign black_contrast = background | color_contrast: '#000000'
+    assign white_contrast = background | color_contrast: '#ffffff'
+    if black_contrast > white_contrast
+      echo '#000000||0 0 0'
     else
-      echo 'var(--palette-lightest)||var(--palette-lightest-rgb)'
+      echo '#ffffff||255 255 255'
     endif
   endif
 -%}

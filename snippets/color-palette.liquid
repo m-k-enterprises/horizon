@@ -32,7 +32,7 @@
     --palette-darkest: {{ palette_darkest }};
     --palette-darkest-rgb: {{ palette_darkest.rgb }};
 
-    {% render 'palette-controls', lightest: palette_lightest, darkest: palette_darkest %}
+    {% render 'palette-controls' %}
     --cart-bubble-background-fallback: var(--color-foreground);
     --cart-bubble-text-fallback: var(--color-background);
     --input-disabled-background-color: rgb(var(--color-foreground-rgb) / var(--opacity-10));
@@ -55,7 +55,7 @@
 
   @media screen and (prefers-color-scheme: dark) {
     :root {
-      {% render 'palette-controls', dark: true, lightest: palette_lightest, darkest: palette_darkest %}
+      {% render 'palette-controls', dark: true %}
       {% if settings.popover_shadow_color_dark != blank %}
         --color-popover-shadow-rgb: {{ settings.popover_shadow_color_dark.rgb }};
       {% endif %}

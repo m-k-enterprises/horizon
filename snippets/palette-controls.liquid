@@ -2,12 +2,10 @@
   Renders the page and control colours inside a root CSS rule.
   Dark overrides recalculate hover and focus using the resolved control colours.
 
-  @param {color} lightest - Lightest opaque colour in the theme palette.
-  @param {color} darkest - Darkest opaque colour in the theme palette.
   @param {boolean} [dark] - Only emit controls with at least one dark override.
 
   @example
-  {% render 'palette-controls', dark: true, lightest: palette_lightest, darkest: palette_darkest %}
+  {% render 'palette-controls', dark: true %}
 {% enddoc %}
 
 {% assign controls = 'page,quick_add,primary_button,secondary_button,input,variant,selected_variant' | split: ',' %}
@@ -31,6 +29,7 @@
 
     assign background = settings[background_key]
     assign text = settings[text_key]
+    assign fallback_rgb = nil
     assign property = control | replace: '_', '-'
 
     if dark
@@ -58,23 +57,24 @@
       elsif settings[dark_background_key] != blank and background.alpha == 1 and text == default_text
         assign contrast = background | color_contrast: text
         if contrast < 4.5
-          assign brightness = background | color_brightness
-          if brightness > 128
-            assign text = darkest
-          else
-            assign text = lightest
-          endif
+          capture fallback
+            render 'control-text-contrast', background: background
+          endcapture
+          assign colors = fallback | split: '||'
+          assign text = colors[0]
+          assign fallback_rgb = colors[1]
         endif
       endif
     endif
+    assign text_rgb = fallback_rgb | default: text.rgb
   %}
   {% if control == 'page' %}
     --color-background: {{ background }};
     --color-background-rgb: {{ background.rgb }};
     --color-foreground: {{ text }};
-    --color-foreground-rgb: {{ text.rgb }};
+    --color-foreground-rgb: {{ text_rgb }};
     --color-border: {{ text }};
-    --color-border-rgb: {{ text.rgb }};
+    --color-border-rgb: {{ text_rgb }};
     {% render 'brightness-opacities', background: background %}
     {% continue %}
   {% elsif control == 'quick_add' %}
@@ -84,14 +84,14 @@
   {% endif %}
 
   --color-{{ property }}-background: rgb({{ background.rgba }});
-  --color-{{ property }}-text: rgb({{ text.rgba }});
+  --color-{{ property }}-text: rgb({{ text_rgb }} / {{ text.alpha | default: 1 }});
   --color-{{ property }}-border: rgb({{ border.rgba }});
   {% unless control contains 'button' %}
-    --color-{{ property }}-text-rgb: {{ text.rgb }};
+    --color-{{ property }}-text-rgb: {{ text_rgb }};
   {% endunless %}
   {% if control == 'primary_button' %}
     {% if background.alpha == 0 %}
-      --color-primary-button-focus-outline: rgb({{ text.rgb }});
+      --color-primary-button-focus-outline: rgb({{ text_rgb }});
     {% else %}
       --color-primary-button-focus-outline: rgb({{ background.rgb }});
     {% endif %}
