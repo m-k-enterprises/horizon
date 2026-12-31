@@ -11,8 +11,8 @@
     {% # Intentionally physical: x/y are coordinates on the image, which does not mirror in RTL. %}
     left: calc({{ block.settings.x-position }}% - var(--button-size) / 2);
     top: calc({{ block.settings.y-position }}% - var(--button-size) / 2);
-    --hotspot-bg: {{ section.settings.hotspot_color }};
-    --hotspot-bullseye: {{ section.settings.bullseye_color }};
+    --hotspot-bg: {% render 'color-value', color: section.settings.hotspot_color, dark_color: section.settings.hotspot_color_dark %};
+    --hotspot-bullseye: {% render 'color-value', color: section.settings.bullseye_color, dark_color: section.settings.bullseye_color_dark %};
   "
   data-product-url="{{ block.settings.product.url }}"
   data-product-title="{{ block.settings.product.title | escape }}"

@@ -51,12 +51,10 @@
   elsif hover_bg_has_alpha and base_text != blank
     assign effective_hover_text = base_text
   else
-    assign hover_bg_brightness = effective_hover_bg | color_brightness
-    if hover_bg_brightness > 128
-      assign effective_hover_text = 'var(--palette-darkest)'
-    else
-      assign effective_hover_text = 'var(--palette-lightest)'
-    endif
+    capture contrast
+      render 'control-text-contrast', background: effective_hover_bg
+    endcapture
+    assign effective_hover_text = contrast | split: '||' | first
   endif
 
   if hover_border != blank

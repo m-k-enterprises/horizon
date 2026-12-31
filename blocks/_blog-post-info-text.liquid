@@ -22,8 +22,8 @@
     "
     style="
       {% render 'spacing-style', settings: block_settings %}
-      {% if block_settings.text_color != blank %}
-        --color-details: {{ block_settings.text_color }};
+      {% if block_settings.text_color != blank or block_settings.text_color_dark != blank %}
+        --color-details: {% render 'color-value', color: block_settings.text_color, dark_color: block_settings.text_color_dark, fallback: 'var(--color-foreground-muted)' %};
       {% endif %}
     "
   >
@@ -133,6 +133,12 @@
       "id": "text_color",
       "label": "t:settings.text_color",
       "placeholder": "t:settings.default"
+    },
+    {
+      "type": "color",
+      "id": "text_color_dark",
+      "label": "t:settings.dark_text",
+      "placeholder": "t:settings.dark_color_fallback"
     },
     {
       "type": "checkbox",

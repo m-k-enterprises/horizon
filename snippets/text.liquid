@@ -46,6 +46,11 @@
     endif
     if block_settings.background
       echo ' text-block--background '
+      assign background = block_settings.background_color
+      assign dark_background = block_settings.background_color_dark
+      if block.type == 'collection-title'
+        assign default_text = settings.color_palette.foreground
+      endif
     endif
     if is_rte
       echo ' rte '
@@ -61,10 +66,13 @@
   style="
     {% render 'spacing-padding', settings: block_settings %}
     {% render 'typography-style', settings: block_settings %}
-    {% if block_settings.text_color != blank %}
-      --color: {{ block_settings.text_color }};
-      --color-rgb: {{ block_settings.text_color.rgb }};
-    {% endif %}
+    {% render 'text-color',
+      color: block_settings.text_color,
+      dark_color: block_settings.text_color_dark,
+      background: background,
+      dark_background: dark_background,
+      default_text: default_text
+    %}
 
     --width: {{ text_width }};
     --max-width: var(--max-width--{{ type }}-{{ block_settings.max_width }});
@@ -72,7 +80,7 @@
       --text-align: {{ block_settings.alignment | replace: 'left', 'start' | replace: 'right', 'end' }};
     {% endif %}
     {% if block_settings.background %}
-      --text-background-color: {{ block_settings.background_color | default: 'rgb(255 255 255 / 1.0)' }};
+      --text-background-color: {% render 'color-value', color: block_settings.background_color, dark_color: block_settings.background_color_dark, fallback: 'var(--color-white)' %};
       --text-corner-radius: {{ block_settings.corner_radius }}px;
       --text-padding: max(var(--padding-2xs), calc((var(--text-corner-radius) + var(--padding-xs)) * (1 - cos(45deg))));
     {% endif %}

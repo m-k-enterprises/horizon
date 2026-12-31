@@ -1,102 +1,19 @@
 {% liquid
   assign section_settings = section.settings
-  assign image = settings.logo
-
-  if section_settings.inverse and settings.logo_inverse
-    assign image = settings.logo_inverse
-  endif
-
-  if section_settings.background_color != blank
-    render 'contrast-override', background_color: section_settings.background_color, section_id: section.id
+  if section_settings.background_color != blank or section_settings.background_color_dark != blank
+    assign custom_background = true
+    render 'contrast-override', background_color: section_settings.background_color, dark_background_color: section_settings.background_color_dark, section_id: section.id
   endif
 %}
 
-{%- if image -%}
-  {% capture logo_image %}
-    {{-
-      image
-      | image_url: width: 3840
-      | image_tag:
-        width: image.width,
-        widths: '240, 352, 832, 1200, 1600, 1920, 2560, 3840',
-        height: image.height,
-        class: 'logo-section__image',
-        alt: shop.name,
-        sizes: '(min-width: 750px) calc(var(--logo-width)), 100vw'
-    -}}
-  {% endcapture %}
-{%- endif -%}
-
+<div class="section-background{% if custom_background %} color-custom-{{ section.id }}{% endif %}"></div>
 <div
-  class="section-background{% if section_settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
-></div>
-<div
-  class="section section--{{ section_settings.section_width }}{% if section_settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  class="section section--{{ section_settings.section_width }}{% if custom_background %} color-custom-{{ section.id }}{% endif %}"
 >
-  <div
-    class="
-      logo-section
-      logo-section--{{ section_settings.alignment_horizontal }}
-      spacing-style
-    "
-    style="
-      {% if section_settings.unit == 'percent' %}
-        --logo-width: {{ section_settings.percent_width }}%;
-      {% else %}
-        {% if image %}
-          --logo-width: {{ image.width | times: 1.00 | divided_by: image.height | times: section_settings.pixel_height }}px;
-        {% else %}
-          --logo-width: {{ shop.name.size | times: 0.65 }}em;
-          --logo-height: {{ section_settings.pixel_height }}px;
-        {% endif %}
-      {% endif %}
-
-      {% if section_settings.custom_mobile_size %}
-        {% if section_settings.unit_mobile == 'percent' %}
-          --logo-width-mobile: {{ section_settings.percent_width_mobile }}%;
-          --logo-height-mobile: auto;
-        {% else %}
-          {% if image %}
-            --logo-width-mobile: {{ image.width | times: 1.00 | divided_by: image.height | times: section_settings.pixel_height_mobile }}px;
-            {% else %}
-              --logo-width-mobile: {{ shop.name.size | times: 0.65 }}em;
-              --logo-height-mobile: {{ section_settings.pixel_height_mobile }}px;
-          {% endif %}
-        {% endif %}
-      {% endif %}
-      {% render 'spacing-style', settings: section_settings %}
-    "
-    {{ section.shopify_attributes }}
-  >
-    {% if logo_image %}
-      <div class="logo-section__image-wrapper">
-        {{ logo_image }}
-      </div>
-    {% else %}
-      {% render 'jumbo-text', text: shop.name, block_settings: section.settings %}
-    {% endif %}
-  </div>
+  {% render 'store-logo', logo_settings: section_settings, class: 'logo-section', attributes: section.shopify_attributes %}
 </div>
 
 {% stylesheet %}
-  .logo-section {
-    width: calc(var(--logo-width) + var(--padding-inline-start) + var(--padding-inline-end));
-    max-width: 100%;
-    max-height: calc(var(--logo-height, 100%) + var(--padding-block-start) + var(--padding-block-end));
-    font-size: var(--logo-height);
-    display: flex;
-
-    @media screen and (max-width: 749px) {
-      max-height: calc(
-        var(--logo-height-mobile, var(--logo-height, 100%)) + var(--padding-block-start) + var(--padding-block-end)
-      );
-      font-size: var(--logo-height-mobile, var(--logo-height));
-      width: calc(
-        var(--logo-width-mobile, var(--logo-width)) + var(--padding-inline-start) + var(--padding-inline-end)
-      );
-    }
-  }
-
   .logo-section--center {
     margin-inline: auto;
   }
@@ -107,18 +24,6 @@
 
   .logo-section--flex-start {
     margin-inline-end: auto;
-  }
-
-  .logo-section__image-wrapper {
-    display: flex;
-    width: 100%;
-    max-width: 100%;
-    max-height: 100%;
-  }
-
-  .logo-section__image {
-    object-fit: contain;
-    width: 100%;
   }
 {% endstylesheet %}
 
@@ -302,6 +207,12 @@
       "id": "background_color",
       "label": "t:settings.background_color",
       "placeholder": "t:settings.default"
+    },
+    {
+      "type": "color",
+      "id": "background_color_dark",
+      "label": "t:settings.dark_background",
+      "placeholder": "t:settings.dark_color_fallback"
     },
     {
       "type": "header",

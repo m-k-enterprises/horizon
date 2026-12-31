@@ -38,10 +38,10 @@
     assign eager_loading = true
   endif
 
-  if block_settings.background_color != blank or block_settings.text_color != blank
-    render 'contrast-override', background_color: block_settings.background_color, text_color: block_settings.text_color, section_id: block.id
-  endif
+  assign drawer_id = block.id | append: '-drawer'
 %}
+
+{% render 'contrast-override', color_settings: block_settings, section_id: drawer_id %}
 
 <script
   src="{{ 'header-drawer.js' | asset_url }}"
@@ -51,7 +51,10 @@
 
 <header-drawer
   class="header-drawer {{ class }}"
-  style="--menu-image-border-radius: {{ image_border_radius }}px; --resource-card-corner-radius: {{ image_border_radius }}px;{% if block_settings.drawer_divider_color != blank %} --drawer-divider-color: {{ block_settings.drawer_divider_color }};{% endif %}"
+  style="
+    --menu-image-border-radius: {{ image_border_radius }}px;
+    --resource-card-corner-radius: {{ image_border_radius }}px;
+  "
 >
   <details
     id="Details-menu-drawer-container"
@@ -74,12 +77,10 @@
     </summary>
     <div
       ref="menuDrawer"
-      class="
-        menu-drawer
-        {% if block_settings.background_color != blank or block_settings.text_color != blank %}
-          color-custom-{{ block.id }}
-        {% endif %}
-      "
+      class="menu-drawer color-custom-{{ drawer_id }}"
+      {% if block_settings.drawer_divider_color != blank or block_settings.drawer_divider_color_dark != blank %}
+        style="--drawer-divider-color: {% render 'color-value', color: block_settings.drawer_divider_color, dark_color: block_settings.drawer_divider_color_dark, fallback: 'var(--color-border)' %};"
+      {% endif %}
     >
       <button
         class="button close-button menu-drawer__close-button focus-inset"

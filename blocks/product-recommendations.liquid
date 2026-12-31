@@ -19,8 +19,8 @@
       assign classes = 'resource-list__carousel'
   endcase
 
-  if block_settings.background_color != blank
-    render 'contrast-override', background_color: block_settings.background_color, section_id: block.id
+  if block_settings.background_color != blank or block_settings.background_color_dark != blank
+    render 'contrast-override', color_settings: block_settings, section_id: block.id
   endif
 %}
 
@@ -53,7 +53,7 @@
 >
   <div
     class="
-      {% if block_settings.background_color != blank %}color-custom-{{ block.id }}{% endif %}
+      {% if block_settings.background_color != blank or block_settings.background_color_dark != blank %}color-custom-{{ block.id }}{% endif %}
       block-resource-list
       spacing-style
       gap-style
@@ -381,6 +381,12 @@
       "id": "background_color",
       "label": "t:settings.background_color",
       "placeholder": "t:settings.default"
+    },
+    {
+      "type": "color",
+      "id": "background_color_dark",
+      "label": "t:settings.dark_background",
+      "placeholder": "t:settings.dark_color_fallback"
     },
     {
       "type": "header",

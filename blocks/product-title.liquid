@@ -310,6 +310,12 @@
       "placeholder": "t:settings.default"
     },
     {
+      "type": "color",
+      "id": "text_color_dark",
+      "label": "t:settings.dark_text",
+      "placeholder": "t:settings.dark_color_fallback"
+    },
+    {
       "type": "checkbox",
       "id": "background",
       "label": "t:settings.background",
@@ -321,6 +327,14 @@
       "label": "t:settings.background_color",
       "alpha": true,
       "default": "#00000026",
+      "visible_if": "{{ block.settings.background }}"
+    },
+    {
+      "type": "color",
+      "id": "background_color_dark",
+      "label": "t:settings.dark_background",
+      "placeholder": "t:settings.dark_color_fallback",
+      "alpha": true,
       "visible_if": "{{ block.settings.background }}"
     },
     {

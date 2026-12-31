@@ -11,21 +11,31 @@
 {%- assign block_settings = block.settings -%}
 
 {% liquid
-  if block_settings.background_color != blank
-    render 'contrast-override', background_color: block_settings.background_color, section_id: block.id
+  if block_settings.background_color != blank or block_settings.background_color_dark != blank
+    assign custom_background = true
+    render 'contrast-override', color_settings: block_settings, section_id: block.id
   endif
 %}
 
-{% if block_settings.background_color != blank %}
+{% if custom_background %}
   {% style %}
-    blog-posts-list[section-id="{{ section.id }}"] .blog-post-item {
-      --color-background: {{ block_settings.background_color }};
-    }
+    {% if block_settings.background_color != blank %}
+      blog-posts-list[section-id="{{ section.id }}"] .blog-post-item {
+        --color-background: {{ block_settings.background_color }};
+      }
+    {% endif %}
+    {% if block_settings.background_color_dark != blank %}
+      @media screen and (prefers-color-scheme: dark) {
+        blog-posts-list[section-id="{{ section.id }}"] .blog-post-item {
+          --color-background: {{ block_settings.background_color_dark }};
+        }
+      }
+    {% endif %}
   {% endstyle %}
 {% endif %}
 
 <div
-  class="blog-post-card{% if block_settings.background_color != blank %} color-custom-{{ block.id }}{% endif %}{% if is_horizontal %} blog-post-card--horizontal{% endif %}"
+  class="blog-post-card{% if custom_background %} color-custom-{{ block.id }}{% endif %}{% if is_horizontal %} blog-post-card--horizontal{% endif %}"
   style="--text-align: {{ block_settings.alignment | replace: 'left', 'start' | replace: 'right', 'end' }}"
 >
   {% if article.image %}
@@ -166,6 +176,12 @@
       "id": "background_color",
       "label": "t:settings.background_color",
       "placeholder": "t:settings.default"
+    },
+    {
+      "type": "color",
+      "id": "background_color_dark",
+      "label": "t:settings.dark_background",
+      "placeholder": "t:settings.dark_color_fallback"
     }
   ]
 }

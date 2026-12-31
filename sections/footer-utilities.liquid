@@ -1,19 +1,27 @@
 {% liquid
-  if section.settings.background_color != blank
-    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  if section.settings.background_color != blank or section.settings.background_color_dark != blank
+    assign custom_background = true
+    render 'contrast-override', color_settings: section.settings, section_id: section.id
   endif
 %}
 
 <div
-  class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  class="section-background{% if custom_background %} color-custom-{{ section.id }}{% endif %}"
 ></div>
 <div
-  class="section section--{{ section.settings.section_width }}{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  class="section section--{{ section.settings.section_width }}{% if custom_background %} color-custom-{{ section.id }}{% endif %}"
   {{ section.shopify_attributes }}
 >
   <div
     class="utilities utilities--blocks-{{ section.blocks.size }} spacing-style"
-    style="{% render 'spacing-style', settings: section.settings %} --border-width: {{ section.settings.divider_thickness }}px;{% if section.settings.divider_color != blank %} --divider-color: {{ section.settings.divider_color }};{% endif %} --gap: {{ section.settings.gap }}px;"
+    style="
+      {% render 'spacing-style', settings: section.settings %}
+      --border-width: {{ section.settings.divider_thickness }}px;
+      {% if section.settings.divider_color != blank or section.settings.divider_color_dark != blank %}
+        --divider-color: {% render 'color-value', color: section.settings.divider_color, dark_color: section.settings.divider_color_dark, fallback: 'var(--color-border)' %};
+      {% endif %}
+      --gap: {{ section.settings.gap }}px;
+    "
     data-testid="footer-utilities"
   >
     {% content_for 'blocks' %}
@@ -138,6 +146,12 @@
       "default": "{{ settings.color_palette.foreground }}"
     },
     {
+      "type": "color",
+      "id": "background_color_dark",
+      "label": "t:settings.dark_background",
+      "placeholder": "t:settings.dark_color_fallback"
+    },
+    {
       "type": "range",
       "id": "divider_thickness",
       "label": "t:settings.divider_thickness",
@@ -151,6 +165,13 @@
       "type": "color",
       "id": "divider_color",
       "label": "t:settings.divider_color",
+      "visible_if": "{{ section.settings.divider_thickness > 0 }}"
+    },
+    {
+      "type": "color",
+      "id": "divider_color_dark",
+      "label": "t:settings.dark_divider_color",
+      "placeholder": "t:settings.dark_color_fallback",
       "visible_if": "{{ section.settings.divider_thickness > 0 }}"
     },
     {

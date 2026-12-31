@@ -1,19 +1,20 @@
 {% liquid
   assign max_items = section.settings.max_products
-  if section.settings.background_color != blank
-    render 'contrast-override', background_color: section.settings.background_color, section_id: section.id
+  if section.settings.background_color != blank or section.settings.background_color_dark != blank
+    assign custom_background = true
+    render 'contrast-override', color_settings: section.settings, section_id: section.id
   endif
 %}
 
 <div
-  class="section-background{% if section.settings.background_color != blank %} color-custom-{{ section.id }}{% endif %}"
+  class="section-background{% if custom_background %} color-custom-{{ section.id }}{% endif %}"
 ></div>
 <div
   data-testid="product-list"
   class="
     section
     section--{{ section.settings.section_width }}
-    {% if section.settings.background_color != blank %}color-custom-{{ section.id }}{% endif %}
+    {% if custom_background %}color-custom-{{ section.id }}{% endif %}
     section-resource-list
     spacing-style
     gap-style
@@ -320,6 +321,12 @@
       "id": "background_color",
       "label": "t:settings.background_color",
       "placeholder": "t:settings.default"
+    },
+    {
+      "type": "color",
+      "id": "background_color_dark",
+      "label": "t:settings.dark_background",
+      "placeholder": "t:settings.dark_color_fallback"
     },
     {
       "type": "header",

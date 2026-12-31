@@ -21,6 +21,12 @@
       },
       {
         "type": "image_picker",
+        "id": "logo_dark",
+        "label": "t:settings.dark_logo",
+        "info": "t:settings.dark_logo_info"
+      },
+      {
+        "type": "image_picker",
         "id": "logo_inverse",
         "label": "t:settings.inverse_logo",
         "info": "t:content.inverse_logo_info"
@@ -34,7 +40,7 @@
         "step": 1,
         "unit": "px",
         "default": 36,
-        "visible_if": "{{ settings.logo != blank or settings.logo_inverse != blank }}",
+        "visible_if": "{{ settings.logo != blank or settings.logo_inverse != blank or settings.logo_dark != blank }}",
         "info": "t:info.logo_height"
       },
       {
@@ -46,7 +52,7 @@
         "step": 1,
         "unit": "px",
         "default": 28,
-        "visible_if": "{{ settings.logo != blank or settings.logo_inverse != blank }}",
+        "visible_if": "{{ settings.logo != blank or settings.logo_inverse != blank or settings.logo_dark != blank }}",
         "info": "t:info.logo_height"
       },
       {
@@ -59,6 +65,10 @@
   {
     "name": "t:names.colors",
     "settings": [
+      {
+        "type": "paragraph",
+        "content": "t:settings.dark_mode_info"
+      },
       {
         "type": "color_palette",
         "id": "color_palette",
@@ -82,6 +92,12 @@
         "label": "t:settings.page_text_color",
         "default": "{{ settings.color_palette.foreground }}",
         "info": "t:info.page_text_color_default_info"
+      },
+      {
+        "type": "color",
+        "id": "page_text_color_dark",
+        "label": "t:settings.dark_page_text_color",
+        "placeholder": "t:settings.dark_color_fallback"
       },
       {
         "type": "paragraph",
@@ -1107,6 +1123,12 @@
         "default": "{{ settings.color_palette.background }}"
       },
       {
+        "type": "color",
+        "id": "page_background_color_dark",
+        "label": "t:settings.dark_page_background_color",
+        "placeholder": "t:settings.dark_color_fallback"
+      },
+      {
         "type": "select",
         "id": "page_width",
         "label": "t:settings.page_width",
@@ -1221,8 +1243,20 @@
       },
       {
         "type": "color",
+        "id": "badge_sale_background_color_dark",
+        "label": "t:settings.dark_badge_sale_background_color",
+        "placeholder": "t:settings.dark_color_fallback"
+      },
+      {
+        "type": "color",
         "id": "badge_sale_text_color",
         "label": "t:settings.badge_sale_text_color"
+      },
+      {
+        "type": "color",
+        "id": "badge_sale_text_color_dark",
+        "label": "t:settings.dark_badge_sale_text_color",
+        "placeholder": "t:settings.dark_color_fallback"
       },
       {
         "type": "color",
@@ -1232,9 +1266,21 @@
       },
       {
         "type": "color",
+        "id": "badge_sold_out_background_color_dark",
+        "label": "t:settings.dark_badge_sold_out_background_color",
+        "placeholder": "t:settings.dark_color_fallback"
+      },
+      {
+        "type": "color",
         "id": "badge_sold_out_text_color",
         "label": "t:settings.badge_sold_out_text_color",
         "default": "{{ settings.color_palette.foreground }}"
+      },
+      {
+        "type": "color",
+        "id": "badge_sold_out_text_color_dark",
+        "label": "t:settings.dark_badge_sold_out_text_color",
+        "placeholder": "t:settings.dark_color_fallback"
       },
       {
         "type": "header",
@@ -1298,6 +1344,13 @@
       },
       {
         "type": "color",
+        "id": "palette_primary_button_background_dark",
+        "label": "t:settings.dark_background",
+        "placeholder": "t:settings.dark_color_fallback",
+        "alpha": true
+      },
+      {
+        "type": "color",
         "id": "palette_primary_button_text",
         "label": "t:settings.text",
         "default": "{{ settings.color_palette.background }}",
@@ -1305,9 +1358,23 @@
       },
       {
         "type": "color",
+        "id": "palette_primary_button_text_dark",
+        "label": "t:settings.dark_text",
+        "placeholder": "t:settings.dark_color_fallback",
+        "alpha": true
+      },
+      {
+        "type": "color",
         "id": "palette_primary_button_border",
         "label": "t:settings.borders",
         "default": "{{ settings.color_palette.background }}",
+        "alpha": true
+      },
+      {
+        "type": "color",
+        "id": "palette_primary_button_border_dark",
+        "label": "t:settings.dark_borders",
+        "placeholder": "t:settings.dark_color_fallback",
         "alpha": true
       },
       {
@@ -1375,6 +1442,13 @@
       },
       {
         "type": "color",
+        "id": "palette_secondary_button_background_dark",
+        "label": "t:settings.dark_background",
+        "placeholder": "t:settings.dark_color_fallback",
+        "alpha": true
+      },
+      {
+        "type": "color",
         "id": "palette_secondary_button_text",
         "label": "t:settings.text",
         "default": "{{ settings.color_palette.foreground }}",
@@ -1382,9 +1456,23 @@
       },
       {
         "type": "color",
+        "id": "palette_secondary_button_text_dark",
+        "label": "t:settings.dark_text",
+        "placeholder": "t:settings.dark_color_fallback",
+        "alpha": true
+      },
+      {
+        "type": "color",
         "id": "palette_secondary_button_border",
         "label": "t:settings.borders",
         "default": "{{ settings.color_palette.foreground }}",
+        "alpha": true
+      },
+      {
+        "type": "color",
+        "id": "palette_secondary_button_border_dark",
+        "label": "t:settings.dark_borders",
+        "placeholder": "t:settings.dark_color_fallback",
         "alpha": true
       },
       {
@@ -1633,15 +1721,34 @@
       },
       {
         "type": "color",
+        "id": "drawer_background_color_dark",
+        "label": "t:settings.dark_background",
+        "placeholder": "t:settings.dark_color_fallback"
+      },
+      {
+        "type": "color",
         "id": "drawer_text_color",
         "label": "t:settings.text_color",
         "default": "{{ settings.color_palette.foreground }}"
       },
       {
         "type": "color",
+        "id": "drawer_text_color_dark",
+        "label": "t:settings.dark_text",
+        "placeholder": "t:settings.dark_color_fallback"
+      },
+      {
+        "type": "color",
         "id": "drawer_border_color",
         "label": "t:settings.border_color",
         "default": "{{ settings.color_palette.foreground }}",
+        "alpha": true
+      },
+      {
+        "type": "color",
+        "id": "drawer_border_color_dark",
+        "label": "t:settings.dark_border_color",
+        "placeholder": "t:settings.dark_color_fallback",
         "alpha": true
       }
     ]
@@ -1682,15 +1789,33 @@
       },
       {
         "type": "color",
+        "id": "palette_input_background_dark",
+        "label": "t:settings.dark_background",
+        "placeholder": "t:settings.dark_color_fallback"
+      },
+      {
+        "type": "color",
         "id": "palette_input_text",
         "label": "t:settings.text",
         "default": "{{ settings.color_palette.foreground }}"
       },
       {
         "type": "color",
+        "id": "palette_input_text_dark",
+        "label": "t:settings.dark_text",
+        "placeholder": "t:settings.dark_color_fallback"
+      },
+      {
+        "type": "color",
         "id": "palette_input_border",
         "label": "t:settings.borders",
         "default": "{{ settings.color_palette.foreground }}"
+      },
+      {
+        "type": "color",
+        "id": "palette_input_border_dark",
+        "label": "t:settings.dark_borders",
+        "placeholder": "t:settings.dark_color_fallback"
       },
       {
         "type": "range",
@@ -1765,9 +1890,21 @@
       },
       {
         "type": "color",
+        "id": "popover_background_color_dark",
+        "label": "t:settings.dark_background",
+        "placeholder": "t:settings.dark_color_fallback"
+      },
+      {
+        "type": "color",
         "id": "popover_text_color",
         "label": "t:settings.text_color",
         "default": "{{ settings.color_palette.foreground }}"
+      },
+      {
+        "type": "color",
+        "id": "popover_text_color_dark",
+        "label": "t:settings.dark_text",
+        "placeholder": "t:settings.dark_color_fallback"
       },
       {
         "type": "range",
@@ -1784,6 +1921,13 @@
         "id": "popover_border_color",
         "label": "t:settings.border_color",
         "default": "{{ settings.color_palette.foreground }}",
+        "alpha": true
+      },
+      {
+        "type": "color",
+        "id": "popover_border_color_dark",
+        "label": "t:settings.dark_border_color",
+        "placeholder": "t:settings.dark_color_fallback",
         "alpha": true
       },
       {
@@ -1807,6 +1951,14 @@
         "id": "popover_shadow_color",
         "label": "t:settings.shadow_color",
         "default": "{{ settings.color_palette.foreground }}",
+        "alpha": true,
+        "visible_if": "{{ settings.popover_drop_shadow == true }}"
+      },
+      {
+        "type": "color",
+        "id": "popover_shadow_color_dark",
+        "label": "t:settings.dark_shadow_color",
+        "placeholder": "t:settings.dark_color_fallback",
         "alpha": true,
         "visible_if": "{{ settings.popover_drop_shadow == true }}"
       }
@@ -1870,9 +2022,23 @@
       },
       {
         "type": "color",
+        "id": "quick_add_background_dark",
+        "label": "t:settings.dark_background",
+        "placeholder": "t:settings.dark_color_fallback",
+        "visible_if": "{{ settings.quick_add == true }}"
+      },
+      {
+        "type": "color",
         "id": "quick_add_text",
         "label": "t:settings.text",
         "default": "{{ settings.color_palette.foreground }}",
+        "visible_if": "{{ settings.quick_add == true }}"
+      },
+      {
+        "type": "color",
+        "id": "quick_add_text_dark",
+        "label": "t:settings.dark_text",
+        "placeholder": "t:settings.dark_color_fallback",
         "visible_if": "{{ settings.quick_add == true }}"
       },
       {
@@ -2039,6 +2205,13 @@
       },
       {
         "type": "color",
+        "id": "palette_variant_background_dark",
+        "label": "t:settings.dark_background",
+        "placeholder": "t:settings.dark_color_fallback",
+        "alpha": true
+      },
+      {
+        "type": "color",
         "id": "palette_variant_text",
         "label": "t:settings.text",
         "default": "{{ settings.color_palette.foreground }}",
@@ -2046,9 +2219,23 @@
       },
       {
         "type": "color",
+        "id": "palette_variant_text_dark",
+        "label": "t:settings.dark_text",
+        "placeholder": "t:settings.dark_color_fallback",
+        "alpha": true
+      },
+      {
+        "type": "color",
         "id": "palette_variant_border",
         "label": "t:settings.borders",
         "default": "{{ settings.color_palette.foreground }}",
+        "alpha": true
+      },
+      {
+        "type": "color",
+        "id": "palette_variant_border_dark",
+        "label": "t:settings.dark_borders",
+        "placeholder": "t:settings.dark_color_fallback",
         "alpha": true
       },
       {
@@ -2064,6 +2251,13 @@
       },
       {
         "type": "color",
+        "id": "palette_selected_variant_background_dark",
+        "label": "t:settings.dark_background",
+        "placeholder": "t:settings.dark_color_fallback",
+        "alpha": true
+      },
+      {
+        "type": "color",
         "id": "palette_selected_variant_text",
         "label": "t:settings.text",
         "default": "{{ settings.color_palette.background }}",
@@ -2071,9 +2265,23 @@
       },
       {
         "type": "color",
+        "id": "palette_selected_variant_text_dark",
+        "label": "t:settings.dark_text",
+        "placeholder": "t:settings.dark_color_fallback",
+        "alpha": true
+      },
+      {
+        "type": "color",
         "id": "palette_selected_variant_border",
         "label": "t:settings.borders",
         "default": "{{ settings.color_palette.foreground }}",
+        "alpha": true
+      },
+      {
+        "type": "color",
+        "id": "palette_selected_variant_border_dark",
+        "label": "t:settings.dark_borders",
+        "placeholder": "t:settings.dark_color_fallback",
         "alpha": true
       },
       {

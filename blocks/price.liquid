@@ -43,10 +43,7 @@
   style="
     {% render 'typography-style', settings: block_settings %}
     {% render 'spacing-style', settings: block_settings %}
-    {% if block_settings.text_color != blank %}
-      --color: {{ block_settings.text_color }};
-      --color-rgb: {{ block_settings.text_color.rgb }};
-    {% endif %}
+    {% render 'text-color', color: block_settings.text_color, dark_color: block_settings.text_color_dark %}
     --width: {{ block_settings.width }};
   "
   {{ block.shopify_attributes }}
@@ -363,6 +360,12 @@
       "id": "text_color",
       "label": "t:settings.text_color",
       "placeholder": "t:settings.default"
+    },
+    {
+      "type": "color",
+      "id": "text_color_dark",
+      "label": "t:settings.dark_text",
+      "placeholder": "t:settings.dark_color_fallback"
     },
     {
       "type": "header",

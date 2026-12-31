@@ -93,14 +93,13 @@
   assign collection_handle_attribute = 'data-collection-handle="' | append: collection.handle | append: '"'
 
   assign has_custom_color = false
-  if block_settings.background_color != blank or block_settings.text_color != blank
+  if block_settings.background_color != blank or block_settings.background_color_dark != blank or block_settings.text_color != blank or block_settings.text_color_dark != blank
     assign has_custom_color = true
   endif
 -%}
 
 {% render 'contrast-override',
-  background_color: block_settings.background_color,
-  text_color: block_settings.text_color,
+  color_settings: block_settings,
   section_id: block.id
 %}
 
@@ -1404,9 +1403,21 @@
     },
     {
       "type": "color",
+      "id": "background_color_dark",
+      "label": "t:settings.dark_background",
+      "placeholder": "t:settings.dark_color_fallback"
+    },
+    {
+      "type": "color",
       "id": "text_color",
       "label": "t:settings.text_color",
       "placeholder": "t:settings.default"
+    },
+    {
+      "type": "color",
+      "id": "text_color_dark",
+      "label": "t:settings.dark_text",
+      "placeholder": "t:settings.dark_color_fallback"
     },
     {
       "type": "header",

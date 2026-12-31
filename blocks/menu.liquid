@@ -10,8 +10,7 @@
 
 {% if menu != blank or heading != blank %}
   {% render 'contrast-override',
-    background_color: block_settings.background_color,
-    text_color: block_settings.text_color,
+    color_settings: block_settings,
     section_id: block.id
   %}
   {%- liquid
@@ -34,7 +33,7 @@
       class="
         menu__details
         spacing-style
-        {% if block_settings.background_color != blank or block_settings.text_color != blank %} color-custom-{{ block.id }}{% endif %}
+        {% if block_settings.background_color != blank or block_settings.background_color_dark != blank or block_settings.text_color != blank or block_settings.text_color_dark != blank %} color-custom-{{ block.id }}{% endif %}
       "
       data-testid="menu-details"
       style="
@@ -217,9 +216,21 @@
     },
     {
       "type": "color",
+      "id": "background_color_dark",
+      "label": "t:settings.dark_background",
+      "placeholder": "t:settings.dark_color_fallback"
+    },
+    {
+      "type": "color",
       "id": "text_color",
       "label": "t:settings.text_color",
       "placeholder": "t:settings.default"
+    },
+    {
+      "type": "color",
+      "id": "text_color_dark",
+      "label": "t:settings.dark_text",
+      "placeholder": "t:settings.dark_color_fallback"
     },
     {
       "type": "header",

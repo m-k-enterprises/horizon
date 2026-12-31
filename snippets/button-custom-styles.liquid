@@ -9,57 +9,78 @@
   {% render 'button-custom-styles', block_settings: block_settings, block_id: block.id %}
 {% enddoc %}
 
-{% if block_settings.style_class == 'button-unstyled' and block_settings.link_text_color != blank %}
-  {% style %}
-    .button-unstyled--{{ block_id }},
-    .email-signup__button.button-unstyled.button-unstyled--{{ block_id }} {
-      color: rgb({{ block_settings.link_text_color.rgba }});
-    }
+{% if block_settings.style_class == 'button-unstyled' %}
+  {% if block_settings.link_text_color != blank or block_settings.link_text_color_dark != blank %}
+    {% style %}
+      {% if block_settings.link_text_color == blank %}
+        @media screen and (prefers-color-scheme: dark) {
+      {% endif %}
+      .button-unstyled--{{ block_id }},
+      .email-signup__button.button-unstyled.button-unstyled--{{ block_id }} {
+        color: {% render 'color-value', color: block_settings.link_text_color, dark_color: block_settings.link_text_color_dark, fallback: 'inherit' %};
+      }
 
-    .button-unstyled--{{ block_id }}:hover,
-    .email-signup__button.button-unstyled.button-unstyled--{{ block_id }}:hover {
-      color: rgb({{ block_settings.link_text_color.rgb }} / var(--opacity-70));
-    }
-  {% endstyle %}
+      .button-unstyled--{{ block_id }}:hover,
+      .email-signup__button.button-unstyled.button-unstyled--{{ block_id }}:hover {
+        color: rgb({% render 'color-value', color: block_settings.link_text_color, dark_color: block_settings.link_text_color_dark, format: 'rgb', fallback: 'var(--color-foreground-rgb)' %} / var(--opacity-70));
+      }
+      {% if block_settings.link_text_color == blank %}
+        }
+      {% endif %}
+    {% endstyle %}
+  {% endif %}
 {% endif %}
 
 {% if block_settings.style_class == 'button-custom' %}
-  {%- assign effective_background_color = block_settings.custom_button_background
-    | default: settings.palette_primary_button_background
+  {% liquid
+    assign background = block_settings.custom_button_background | default: settings.palette_primary_button_background
+    assign text = block_settings.custom_button_text | default: settings.palette_primary_button_text
+    assign border = block_settings.custom_button_border | default: settings.palette_primary_button_border
+    assign dark_background = block_settings.custom_button_background_dark | default: block_settings.custom_button_background | default: settings.palette_primary_button_background_dark | default: background
+    assign dark_text = block_settings.custom_button_text_dark
+    if block_settings.custom_button_text == blank
+      assign dark_text = dark_text | default: settings.palette_primary_button_text_dark
+    endif
+    if dark_text == blank and dark_background != background and dark_background.alpha == 1 and text == settings.color_palette.background
+      capture contrast
+        render 'control-text-contrast', background: dark_background, text: text
+      endcapture
+      assign dark_text = contrast | split: '||' | first
+    endif
+    assign dark_text = dark_text | default: text
+    assign dark_border = block_settings.custom_button_border_dark | default: block_settings.custom_button_border | default: settings.palette_primary_button_border_dark | default: border
+
+    assign focus = background
+    if background.alpha == 0
+      assign focus = text
+    endif
+    capture hover
+      render 'resolve-custom-hover', base_bg: background, base_text: text, base_border: border
+    endcapture
+    assign hover = hover | strip | split: '||'
+
+    if dark_background != background or dark_text != text or dark_border != border
+      assign dark_focus = dark_background
+      if dark_background.alpha == 0
+        assign dark_focus = dark_text
+      endif
+      capture dark_hover
+        render 'resolve-custom-hover', base_bg: dark_background, base_text: dark_text, base_border: dark_border
+      endcapture
+      assign dark_hover = dark_hover | strip | split: '||'
+    endif
   %}
-  {%- assign effective_text_color = block_settings.custom_button_text
-    | default: settings.palette_primary_button_text
-  -%}
-  {%- assign effective_border_color = block_settings.custom_button_border
-    | default: settings.palette_primary_button_border
-  -%}
-  {%- if effective_background_color.alpha == 0 -%}
-    {%- assign effective_focus_outline_color = effective_text_color -%}
-  {%- else -%}
-    {%- assign effective_focus_outline_color = effective_background_color -%}
-  {%- endif -%}
-  {%- capture hover_resolved -%}
-    {% render 'resolve-custom-hover',
-      base_bg: effective_background_color,
-      base_text: effective_text_color,
-      base_border: effective_border_color
-    %}
-  {%- endcapture -%}
-  {%- assign hover_parts = hover_resolved | strip | split: '||' -%}
-  {%- assign effective_hover_bg = hover_parts[0] -%}
-  {%- assign effective_hover_text = hover_parts[1] -%}
-  {%- assign effective_hover_border = hover_parts[2] -%}
   {% style %}
     .button-custom--{{ block_id }} {
-      --button-background-color: rgb({{ effective_background_color.rgba }});
-      --button-color: rgb({{ effective_text_color.rgba }});
-      --button-border-color: rgb({{ effective_border_color.rgba }});
-      --button-focus-outline-color: rgb({{ effective_focus_outline_color.rgb }});
+      --button-background-color: {% render 'color-value', color: background, dark_color: dark_background %};
+      --button-color: {% render 'color-value', color: text, dark_color: dark_text %};
+      --button-border-color: {% render 'color-value', color: border, dark_color: dark_border %};
+      --button-focus-outline-color: rgb({% render 'color-value', color: focus, dark_color: dark_focus, format: 'rgb' %});
     }
     .button-custom--{{ block_id }}:hover {
-      --button-background-color: {{ effective_hover_bg }};
-      --button-color: {{ effective_hover_text }};
-      --button-border-color: {{ effective_hover_border }};
+      --button-background-color: {% render 'color-value', color: hover[0], dark_color: dark_hover[0] %};
+      --button-color: {% render 'color-value', color: hover[1], dark_color: dark_hover[1] %};
+      --button-border-color: {% render 'color-value', color: hover[2], dark_color: dark_hover[2] %};
     }
   {% endstyle %}
 {% endif %}

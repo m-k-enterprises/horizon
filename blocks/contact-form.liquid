@@ -7,7 +7,16 @@
   style="
     {% render 'spacing-style', settings: block.settings %}
     {% render 'size-style', settings: block.settings %}
-    {% if block.settings.background_color != blank %}background-color: {{ block.settings.background_color }};{% endif %}
+    {% if block.settings.background_color != blank or block.settings.background_color_dark != blank %}
+      background-color: {% render 'color-value', color: block.settings.background_color, dark_color: block.settings.background_color_dark, fallback: 'transparent' %};
+      {% if block.settings.background_color_dark.alpha == 1 %}
+        {% render 'text-color', dark_background: block.settings.background_color_dark %}
+        color: {% render 'color-value', color: 'inherit', dark_color: 'var(--color)' %};
+      {% elsif block.settings.background_color_dark == blank and block.settings.background_color.alpha == 1 %}
+        {% render 'text-color', background: block.settings.background_color %}
+        color: var(--horizon-inherit, inherit) var(--horizon-contrast, var(--color));
+      {% endif %}
+    {% endif %}
     {% if block.settings.input_style == 'custom' %}
       {% render 'input-custom-styles', block_settings: block.settings %}
       --style-border-width-inputs: {{ block.settings.border_width }}px;
@@ -247,6 +256,12 @@
       "placeholder": "t:settings.default"
     },
     {
+      "type": "color",
+      "id": "background_color_dark",
+      "label": "t:settings.dark_background",
+      "placeholder": "t:settings.dark_color_fallback"
+    },
+    {
       "type": "header",
       "content": "t:content.input"
     },
@@ -276,6 +291,13 @@
     },
     {
       "type": "color",
+      "id": "input_background_color_dark",
+      "label": "t:settings.dark_background",
+      "placeholder": "t:settings.dark_color_fallback",
+      "visible_if": "{{ block.settings.input_style == \"custom\" }}"
+    },
+    {
+      "type": "color",
       "id": "input_text_color",
       "label": "t:settings.text",
       "default": "{{ settings.color_palette.foreground }}",
@@ -283,9 +305,23 @@
     },
     {
       "type": "color",
+      "id": "input_text_color_dark",
+      "label": "t:settings.dark_text",
+      "placeholder": "t:settings.dark_color_fallback",
+      "visible_if": "{{ block.settings.input_style == \"custom\" }}"
+    },
+    {
+      "type": "color",
       "id": "input_border_color",
       "label": "t:settings.borders",
       "default": "{{ settings.color_palette.foreground }}",
+      "visible_if": "{{ block.settings.input_style == \"custom\" }}"
+    },
+    {
+      "type": "color",
+      "id": "input_border_color_dark",
+      "label": "t:settings.dark_borders",
+      "placeholder": "t:settings.dark_color_fallback",
       "visible_if": "{{ block.settings.input_style == \"custom\" }}"
     },
     {

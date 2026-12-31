@@ -1,0 +1,84 @@
+{%- doc -%}
+  Emits custom colours for one state of a variant picker or gift card recipient selector.
+  A local colour takes priority over the shared palette in both appearances.
+
+  @param {color} [background] - Original background.
+  @param {color} [text] - Original text.
+  @param {color} [border] - Original border.
+  @param {color} [dark_background] - Dark background.
+  @param {color} [dark_text] - Dark text.
+  @param {color} [dark_border] - Dark border.
+  @param {boolean} [selected] - Emit the selected state.
+  @param {string} [variant_style] - Picker style. Omit for recipient buttons, which use automatic hover contrast.
+
+  @example
+  {% render 'variant-button-colors', background: block.settings.custom_variant_background, variant_style: 'buttons' %}
+{%- enddoc -%}
+
+{%- liquid
+  if selected
+    assign prefix = '--color-selected-variant'
+    assign default_text = settings.color_palette.background
+    assign palette_background = settings.palette_selected_variant_background
+    assign palette_text = settings.palette_selected_variant_text
+    assign palette_border = settings.palette_selected_variant_border
+    assign palette_dark_background = settings.palette_selected_variant_background_dark
+    assign palette_dark_text = settings.palette_selected_variant_text_dark
+    assign palette_dark_border = settings.palette_selected_variant_border_dark
+  else
+    assign prefix = '--color-variant'
+    assign default_text = settings.color_palette.foreground
+    assign palette_background = settings.palette_variant_background
+    assign palette_text = settings.palette_variant_text
+    assign palette_border = settings.palette_variant_border
+    assign palette_dark_background = settings.palette_variant_background_dark
+    assign palette_dark_text = settings.palette_variant_text_dark
+    assign palette_dark_border = settings.palette_variant_border_dark
+  endif
+
+  assign dark_background = dark_background | default: background | default: palette_dark_background | default: palette_background
+  if text == blank
+    assign dark_text = dark_text | default: palette_dark_text
+  endif
+  assign dark_border = dark_border | default: border | default: palette_dark_border | default: palette_border
+  assign background = background | default: palette_background
+  assign text = text | default: palette_text
+  assign border = border | default: palette_border
+
+  if dark_text == blank and dark_background != background and dark_background.alpha == 1 and text == default_text
+    capture contrast
+      render 'control-text-contrast', background: dark_background, text: text
+    endcapture
+    assign colors = contrast | split: '||'
+    assign dark_text = colors[0]
+    assign dark_text_rgb = colors[1]
+  else
+    assign dark_text = dark_text | default: text
+    assign dark_text_rgb = dark_text.rgb
+  endif
+
+  if variant_style != blank
+    assign hover_text = text
+    assign dark_hover_text = dark_text
+  endif
+  capture hover
+    render 'resolve-custom-hover', base_bg: background, base_text: text, base_border: border, hover_text: hover_text
+  endcapture
+  assign hover = hover | strip | split: '||'
+  if dark_background != background or dark_text != text or dark_border != border
+    capture dark_hover
+      render 'resolve-custom-hover', base_bg: dark_background, base_text: dark_text, base_border: dark_border, hover_text: dark_hover_text
+    endcapture
+    assign dark_hover = dark_hover | strip | split: '||'
+  endif
+-%}
+{{ prefix }}-background: {% render 'color-value', color: background, dark_color: dark_background %};
+{{ prefix }}-text: {% render 'color-value', color: text, dark_color: dark_text %};
+{{ prefix }}-text-rgb: {% render 'color-value', color: text.rgb, dark_color: dark_text_rgb %};
+{{ prefix }}-border: {% render 'color-value', color: border, dark_color: dark_border %};
+{{ prefix }}-hover-background: {% render 'color-value', color: hover[0], dark_color: dark_hover[0] %};
+{{ prefix }}-hover-text: {% render 'color-value', color: hover[1], dark_color: dark_hover[1] %};
+{{ prefix }}-hover-border: {% render 'color-value', color: hover[2], dark_color: dark_hover[2] %};
+{% if variant_style == 'dropdowns' %}
+  --color-selected-variant-border: var(--color-variant-border);
+{% endif %}

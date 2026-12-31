@@ -22,8 +22,8 @@
     assign truncate_description = false
   endif
 
-  if block_settings.background_color != blank
-    render 'contrast-override', background_color: block_settings.background_color, section_id: block.id
+  if block_settings.background_color != blank or block_settings.background_color_dark != blank
+    render 'contrast-override', color_settings: block_settings, section_id: block.id
   endif
 %}
 
@@ -65,7 +65,7 @@
   class="
     featured-blog-posts-card spacing-style border-style
     {% if section.settings.layout_type == 'editorial' %}blog-post-card--flexible-aspect-ratio{% endif %}
-    {% if block_settings.background_color != blank %}color-custom-{{ block.id }}{% endif %}
+    {% if block_settings.background_color != blank or block_settings.background_color_dark != blank %}color-custom-{{ block.id }}{% endif %}
   "
   data-block-id="{{ block.id }}"
   data-testid="featured-blog-posts-card"
@@ -236,6 +236,12 @@
       "placeholder": "t:settings.default"
     },
     {
+      "type": "color",
+      "id": "background_color_dark",
+      "label": "t:settings.dark_background",
+      "placeholder": "t:settings.dark_color_fallback"
+    },
+    {
       "type": "select",
       "id": "border",
       "label": "t:settings.borders",
@@ -278,6 +284,13 @@
       "id": "border_color",
       "label": "t:settings.color",
       "placeholder": "t:settings.default",
+      "visible_if": "{{ block.settings.border != 'none' }}"
+    },
+    {
+      "type": "color",
+      "id": "border_color_dark",
+      "label": "t:settings.dark_color",
+      "placeholder": "t:settings.dark_color_fallback",
       "visible_if": "{{ block.settings.border != 'none' }}"
     },
     {
